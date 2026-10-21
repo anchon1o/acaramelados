@@ -118,6 +118,10 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 .tplay::before{left:16px}.tplay::after{right:16px}
 .tplay:active{transform:translateY(3px)}
 @keyframes tpulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.tdaily{border:1.5px solid #d4a640;border-radius:4px;background:rgba(20,5,8,.7);color:#f7d77a;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:clamp(17px,5cqw,24px);padding:8px 26px}
+.tdaily.done{opacity:.75}
+.tlink{border:0;background:none;color:#f3e2c0;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(14px,4cqw,18px);text-decoration:underline;text-decoration-color:#d4a640;text-underline-offset:4px;padding:2px 10px}
+#rankList .rrow .rn small{display:block}
 .tby{font-size:12px;color:#c8a98a;letter-spacing:2px;opacity:.8}
 .backT{align-self:flex-start;border:0;background:transparent;font-size:26px;color:var(--ink);padding:0 4px;margin-bottom:4px}
 
@@ -244,7 +248,7 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
     <div class="tglow"></div><div class="tbeam"></div>
     <div class="langs tlangs" id="langs"></div>
     <div class="tframe"><h1 class="ttl" data-i="title"></h1></div><p class="tsub" data-i="subtitle"></p>
-    <div class="tbottom"><button class="tplay" id="playBtn" data-i="play"></button><div class="tby">by ancho</div></div>
+    <div class="tbottom"><button class="tplay" id="playBtn" data-i="play"></button><button class="tdaily" id="dailyBtn"></button><button class="tlink" id="rankBtn" data-i="ranking"></button><div class="tby">by ancho</div></div>
   </div>
 </section>
 
@@ -341,11 +345,28 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 </section>
 
 <!-- ===== RESULTADOS ===== -->
+<section id="rank" class="screen mscreen">
+  <div class="programa">
+    <p class="bigtitle" style="font-size:30px" data-i="ranking"></p>
+    <p class="hint" id="rankDay" style="text-align:center"></p>
+    <div class="seg" id="rankTabs" style="margin-top:10px"><button data-v="today" class="sel" data-i="today"></button><button data-v="always" data-i="always"></button></div>
+    <div id="rankList"></div>
+    <button class="go2" id="rankBack" data-i="back"></button>
+  </div>
+</section>
+
 <section id="results" class="screen mscreen">
   <div class="programa">
     <p class="bigtitle" style="font-size:32px" data-i="endTitle"></p>
     <div class="winner" id="winner"></div>
     <div id="rlist"></div>
+    <div id="dailyBox" class="hidden">
+      <p class="hint" id="dailyMsg" style="text-align:center;margin-top:14px"></p>
+      <div id="dForm"><div class="slot"><span id="dAv" class="av" style="border:0"></span><input class="inp" id="dName" maxlength="16"></div>
+      <button class="go" id="dSave" data-i="save"></button></div>
+      <p class="msg" id="dErr" style="text-align:center"></p>
+      <button class="go2 hidden" id="dRank" data-i="ranking"></button>
+    </div>
     <div class="rbtns">
       <button id="menuBtn"></button>
       <button class="pri" id="againBtn"></button>
@@ -358,7 +379,7 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 const T={
 gl:{title:"Chis!",subtitle:"Caramelos no concerto",program:"Sinfonía n.º 3 «A Insomne»",
 modeLocal:"Neste dispositivo",modeOnline:"En liña",players:"Xogadores/as",botsHint:"As butacas libres ocúpaas a veciñanza (bots), que tamén compite.",
-layout2:"Dúas persoas",facing:"Enfrontadas",together:"Xuntas",duration:"Duración",short:"Curta (uns 3 min)",long:"Longa (uns 6 min)",start:"Comezar o concerto",play:"Xogar",howTitle:"Como se xoga",
+layout2:"Dúas persoas",facing:"Enfrontadas",together:"Xuntas",duration:"Duración",short:"Curta (uns 3 min)",long:"Longa (uns 6 min)",start:"Comezar o concerto",play:"Xogar",daily:"Reto do día",ranking:"Ranking",today:"Hoxe",always:"Sempre",save:"Gardar no ranking",saved:"Gardado!",already:"Xa xogaches o reto de hoxe: esta partida é de práctica.",dailyInfo:"O mesmo concerto e os mesmos caramelos para todo o mundo. Só conta o primeiro intento do día.",noRank:"O ranking só funciona na versión publicada (acaramelados.vercel.app).",loading:"Cargando…",empty:"Aínda non hai puntuacións.",back:"Volver",rankPos:"Estás no posto {n} de hoxe",errSave:"Non se puido gardar. Proba de novo.",howTitle:"Como se xoga",
 how:["Mantén premido o caramelo para desenvolvelo. Canto máis forte toque a orquestra, menos se oe o papel: mira a partitura e agarda aos <b>f</b> e <b>ff</b>.",
 "Cada caramelo ten os seus puntos e o seu ruído: celofán 2 (moi ruidoso), toffee 1 (discreto), menta 2 (quita moito picor), bombón de licor 3 (lento).",
 "Os caramelos quitan o picor de gorxa. Se pica, podes carraspear (pouco ruído, pero hai que facelo moitas veces) ou tusir forte (moito ruído, pero quítase de vez). Se chega ao máximo: ataque de tose.",
@@ -379,7 +400,7 @@ inProgress:"Hai un concerto en curso. Entrarás no seguinte.",backLobby:"Volver 
 candy:{celofan:"Celofán",toffee:"Toffee",menta:"Menta",bombon:"Bombón de licor"},usherSay:"Chis…"},
 es:{title:"¡Chis!",subtitle:"Caramelos en el concierto",program:"Sinfonía n.º 3 «La Insomne»",
 modeLocal:"En este dispositivo",modeOnline:"En línea",players:"Jugadores/as",botsHint:"Las butacas libres las ocupa el vecindario (bots), que también compite.",
-layout2:"Dos personas",facing:"Enfrentadas",together:"Juntas",duration:"Duración",short:"Corta (unos 3 min)",long:"Larga (unos 6 min)",start:"Empezar el concierto",play:"Jugar",howTitle:"Cómo se juega",
+layout2:"Dos personas",facing:"Enfrentadas",together:"Juntas",duration:"Duración",short:"Corta (unos 3 min)",long:"Larga (unos 6 min)",start:"Empezar el concierto",play:"Jugar",daily:"Reto del día",ranking:"Ranking",today:"Hoy",always:"Siempre",save:"Guardar en el ranking",saved:"¡Guardado!",already:"Ya jugaste el reto de hoy: esta partida es de práctica.",dailyInfo:"El mismo concierto y los mismos caramelos para todo el mundo. Solo cuenta el primer intento del día.",noRank:"El ranking solo funciona en la versión publicada (acaramelados.vercel.app).",loading:"Cargando…",empty:"Todavía no hay puntuaciones.",back:"Volver",rankPos:"Estás en el puesto {n} de hoy",errSave:"No se pudo guardar. Vuelve a probar.",howTitle:"Cómo se juega",
 how:["Mantén pulsado el caramelo para desenvolverlo. Cuanto más fuerte toque la orquesta, menos se oye el papel: mira la partitura y espera a los <b>f</b> y <b>ff</b>.",
 "Cada caramelo tiene sus puntos y su ruido: celofán 2 (muy ruidoso), toffee 1 (discreto), menta 2 (quita mucho picor), bombón de licor 3 (lento).",
 "Los caramelos quitan el picor de garganta. Si pica, puedes carraspear (poco ruido, pero hay que hacerlo muchas veces) o toser fuerte (mucho ruido, pero se quita de golpe). Si llega al máximo: ataque de tos.",
@@ -400,7 +421,7 @@ inProgress:"Hay un concierto en curso. Entrarás en el siguiente.",backLobby:"Vo
 candy:{celofan:"Celofán",toffee:"Toffee",menta:"Menta",bombon:"Bombón de licor"},usherSay:"Chis…"},
 ca:{title:"Xit!",subtitle:"Caramels al concert",program:"Simfonia núm. 3 «La Insomne»",
 modeLocal:"En aquest dispositiu",modeOnline:"En línia",players:"Jugadors/es",botsHint:"Les butaques lliures les ocupa el veïnat (bots), que també competeix.",
-layout2:"Dues persones",facing:"Cara a cara",together:"Juntes",duration:"Durada",short:"Curta (uns 3 min)",long:"Llarga (uns 6 min)",start:"Començar el concert",play:"Jugar",howTitle:"Com es juga",
+layout2:"Dues persones",facing:"Cara a cara",together:"Juntes",duration:"Durada",short:"Curta (uns 3 min)",long:"Llarga (uns 6 min)",start:"Començar el concert",play:"Jugar",daily:"Repte del dia",ranking:"Rànquing",today:"Avui",always:"Sempre",save:"Desar al rànquing",saved:"Desat!",already:"Ja has jugat el repte d'avui: aquesta partida és de pràctica.",dailyInfo:"El mateix concert i els mateixos caramels per a tothom. Només compta el primer intent del dia.",noRank:"El rànquing només funciona a la versió publicada (acaramelados.vercel.app).",loading:"Carregant…",empty:"Encara no hi ha puntuacions.",back:"Tornar",rankPos:"Ets a la posició {n} d'avui",errSave:"No s'ha pogut desar. Torna-ho a provar.",howTitle:"Com es juga",
 how:["Mantén premut el caramel per desembolicar-lo. Com més fort toqui l'orquestra, menys se sent el paper: mira la partitura i espera els <b>f</b> i <b>ff</b>.",
 "Cada caramel té els seus punts i el seu soroll: cel·lofana 2 (molt sorollós), toffee 1 (discret), menta 2 (treu molta picor), bombó de licor 3 (lent).",
 "Els caramels treuen la picor de gola. Si pica, pots escurar-te la gola (poc soroll, però cal fer-ho moltes vegades) o tossir fort (molt soroll, però se'n va de cop). Si arriba al màxim: atac de tos.",
@@ -421,7 +442,7 @@ inProgress:"Hi ha un concert en curs. Entraràs al següent.",backLobby:"Tornar 
 candy:{celofan:"Cel·lofana",toffee:"Toffee",menta:"Menta",bombon:"Bombó de licor"},usherSay:"Xit…"},
 eu:{title:"Ixo!",subtitle:"Gozokiak kontzertuan",program:"3. Sinfonia «Loezina»",
 modeLocal:"Gailu honetan",modeOnline:"Sarean",players:"Jokalariak",botsHint:"Besaulki libreak bizilagunek (botek) hartzen dituzte, eta haiek ere lehiatzen dira.",
-layout2:"Bi pertsona",facing:"Aurrez aurre",together:"Elkarrekin",duration:"Iraupena",short:"Laburra (3 min inguru)",long:"Luzea (6 min inguru)",start:"Kontzertua hasi",play:"Jolastu",howTitle:"Nola jokatu",
+layout2:"Bi pertsona",facing:"Aurrez aurre",together:"Elkarrekin",duration:"Iraupena",short:"Laburra (3 min inguru)",long:"Luzea (6 min inguru)",start:"Kontzertua hasi",play:"Jolastu",daily:"Eguneko erronka",ranking:"Sailkapena",today:"Gaur",always:"Beti",save:"Sailkapenean gorde",saved:"Gordeta!",already:"Gaurko erronka jokatu duzu jada: partida hau praktika da.",dailyInfo:"Kontzertu bera eta gozoki berak denontzat. Eguneko lehen saiakera bakarrik zenbatzen da.",noRank:"Sailkapenak argitaratutako bertsioan bakarrik funtzionatzen du (acaramelados.vercel.app).",loading:"Kargatzen…",empty:"Oraindik ez dago puntuaziorik.",back:"Itzuli",rankPos:"Gaurko {n}. postuan zaude",errSave:"Ezin izan da gorde. Saiatu berriro.",howTitle:"Nola jokatu",
 how:["Eutsi sakatuta gozokiari papera kentzeko. Orkestrak zenbat eta indartsuago jo, orduan eta gutxiago entzuten da papera: begiratu partiturari eta itxaron <b>f</b> eta <b>ff</b> uneei.",
 "Gozoki bakoitzak bere puntuak eta zarata ditu: zelofana 2 (oso zaratatsua), toffee 1 (isila), menda 2 (azkura asko kentzen du), likore-bonboia 3 (motela).",
 "Gozokiek eztarriko azkura kentzen dute. Azkura baduzu, eztarria garbitu dezakezu (zarata gutxi, baina askotan egin behar da) edo indarrez eztul egin (zarata handia, baina behingoz kentzen da). Gehienera iristen bada: eztul-erasoa.",
@@ -460,6 +481,7 @@ function applyLang(){
   document.title=t('title')+' · '+t('subtitle');
   document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('sel',b.dataset.l===lang));
   if(document.querySelector('#lobby.on')) renderLobby();
+  if(typeof refreshDailyBtn==='function'&&document.getElementById('dailyBtn'))refreshDailyBtn();
 }
 $('langs').innerHTML=LANGS.map(l=>`<button data-l="${l}" aria-label="${l}">${FLAGS[l]}</button>`).join('');
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=$('langs');if(!box.classList.contains('open')){box.classList.add('open');return;}box.classList.remove('open');lang=b.dataset.l;try{localStorage.setItem('chis-lang',lang)}catch(e){}applyLang();});
@@ -667,7 +689,7 @@ function newPlayer(o,R){
   calls.sort((a,b)=>a-b);
   return Object.assign({
     score:0,candies:0,mol:0,pic:15+R()*25,avisos:0,out:false,
-    holding:false,prog:0,candy:randCandy(),chew:0,chewPic:0,lastCandy:null,
+    holding:false,prog:0,candy:randCandy(R),chew:0,chewPic:0,lastCandy:null,
     cd:0,bursts:[],attack:null,snot:null,snotHold:false,nextSnot:20+R()*30,
     phone:null,phoneSet:'normal',calls,pinCode:String(1000+Math.floor(R()*9000)),
     flagged:false,chisCool:0,raw:0,eff:0,
@@ -742,7 +764,7 @@ function stepPlayer(p,dt,sec,loud){
     if(p.prog>=1){p.candies++;p.score+=c.pts;p.lastCandy=p.candy;p.chew=1.6;p.chewPic=c.pic/1.6;p.prog=0;
       bubble(p.el,ic(c.e)+' +'+c.pts);if(isMine(p))SND.eat();
       if(p.candy==='bombon'&&Math.random()<.4)say(t('tBon',p.name));
-      p.candy=randCandy();}
+      p.candy=randCandy(p.crng);}
   }
   // ruído e molestia
   const nb=neighborNoise(p)*0.6;
@@ -1019,16 +1041,22 @@ function baseGame(seed,dur){
   const c=buildConcert(seed,dur);
   G={...c,dur,t:-4,running:true,ending:0,glareCool:0,glare:null,uq:[],players:[],ghosts:[],all:[],ushers:[]};
 }
-function startLocal(){
+function startLocal(daily){
+  daily=daily===true;
   audioInit();
-  baseGame(Math.floor(Math.random()*1e9),setup.dur);
-  G.mode='local';
-  const humans=setup.slots.slice(0,setup.n).map((s,i)=>({name:(s.name||'').trim().slice(0,12)||HUMAN_NAMES[i],emo:s.emo,arow:s.arow,human:true}));
-  const bn=[...BOT_NAMES].sort(()=>Math.random()-.5);
-  const bots=Array.from({length:Math.max(0,4-humans.length)},(_,i)=>({name:bn[i],emo:Math.random()<.5?'👵':'👴',human:false}));
+  const dk=dayKey(),seed=daily?daySeed(dk):Math.floor(Math.random()*1e9);
+  baseGame(seed,daily?'short':setup.dur);
+  G.mode='local';G.daily=daily?dk:null;
+  if(daily){const k='chis-daily-'+dk;G.dailyFirst=!lsGet(k);if(G.dailyFirst)lsSet(k,'xogando');}
+  const R=daily?mulberry32(seed^0x9e3779b9):Math.random;
+  const nH=daily?1:setup.n;
+  const humans=setup.slots.slice(0,nH).map((s,i)=>({name:(s.name||'').trim().slice(0,12)||HUMAN_NAMES[i],emo:s.emo,arow:s.arow,human:true}));
+  const bn=[...BOT_NAMES];for(let i=bn.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[bn[i],bn[j]]=[bn[j],bn[i]];}
+  const bots=Array.from({length:Math.max(0,4-humans.length)},(_,i)=>({name:bn[i],emo:R()<.5?'👵':'👴',human:false}));
   const all=[...humans,...bots];
   const usedB=new Set(humans.map(h=>ATLAS.base[h.arow]));
-  G.players=all.map((o,i)=>newPlayer({...o,id:i,color:colorFor(i),seat:0,arow:o.arow!=null?o.arow:pickRow(o.emo,Math.random,usedB)}));
+  G.players=all.map((o,i)=>newPlayer({...o,id:i,color:colorFor(i),seat:0,arow:o.arow!=null?o.arow:pickRow(o.emo,R,usedB)},R));
+  G.players.forEach(p=>{p.crng=daily?mulberry32((seed+p.id*7919)>>>0):Math.random;p.candy=randCandy(p.crng);});
   G.all=G.players;
   // paneis
   const top=$('pzTop'),bot=$('pzBot');top.innerHTML='';bot.innerHTML='';
@@ -1044,7 +1072,7 @@ function startLocal(){
   if(n===3)top.insertBefore(document.createElement('div'),top.firstChild);
   botL.forEach(p=>bot.appendChild(buildPanel(p)));
   show('game');
-  const seats=buildHall(all.length,Math.random);
+  const seats=buildHall(all.length,R);
   G.players.forEach((p,i)=>{p.seat=seats[i];attachSeat(p,false);});
   commonStart(1);
 }
@@ -1174,8 +1202,73 @@ function finish(){
   if(G.mode==='online'){netFinish();return;}
   renderResults(G.players.map(p=>({name:p.name,arow:p.arow,color:p.color,score:finalScore(p),candies:p.candies,avisos:p.avisos,out:p.out,bot:!p.human,mine:false,done:true})));
   $('menuBtn').textContent=t('menu');$('againBtn').textContent=t('again');
+  dailyAfter();
   show('results');
 }
+/* ======================= RETO DO DÍA E RANKING ======================= */
+function dayKey(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+function daySeed(d){let h=2166136261;for(const c of 'chis'+d){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function getSB(){
+  if(SB)return SB;
+  if(!window.supabase||/claude/.test(location.hostname)||!SUPA_KEY||SUPA_KEY.startsWith('PEGA'))return null;
+  try{SB=window.supabase.createClient(SUPA_URL,SUPA_KEY,{realtime:{params:{eventsPerSecond:20}}});}catch(e){SB=null;}
+  return SB;
+}
+let DAILY=null;
+function dailyAfter(){
+  const box=$('dailyBox');
+  if(!G.daily){box.classList.add('hidden');return;}
+  box.classList.remove('hidden');$('dErr').textContent='';$('dRank').classList.add('hidden');
+  const me=G.players.find(p=>p.human),key='chis-daily-'+G.daily,first=!!G.dailyFirst;
+  DAILY={dia:G.daily,score:finalScore(me),candies:me.candies,avisos:me.avisos,out:me.out,arow:me.arow,saved:false};
+  if(first)lsSet(key,String(DAILY.score));
+  $('dailyMsg').textContent=first?t('dailyInfo'):t('already');
+  $('dForm').classList.toggle('hidden',!first);
+  $('dAv').innerHTML=headHTML(me.arow,34);$('dName').value=me.name;
+  if(!first)$('dRank').classList.remove('hidden');
+}
+$('dSave').addEventListener('click',async()=>{
+  if(!DAILY||DAILY.saved)return;
+  const sb=getSB();if(!sb){$('dErr').textContent=t('noRank');return;}
+  const nome=($('dName').value||'').trim().slice(0,16)||'?';
+  $('dSave').disabled=true;$('dErr').textContent=t('loading');
+  try{
+    const {data,error}=await sb.from('chis_scores').insert({dia:DAILY.dia,nome,avatar:DAILY.arow,puntos:DAILY.score,caramelos:DAILY.candies,avisos:DAILY.avisos,expulsado:DAILY.out}).select('id').single();
+    if(error)throw error;
+    DAILY.saved=true;let ids=[];try{ids=JSON.parse(lsGet('chis-myids')||'[]');}catch(e){}ids.push(data.id);lsSet('chis-myids',JSON.stringify(ids.slice(-60)));
+    const {count}=await sb.from('chis_scores').select('id',{count:'exact',head:true}).eq('dia',DAILY.dia).gt('puntos',DAILY.score);
+    $('dForm').classList.add('hidden');$('dErr').textContent=t('saved')+' '+t('rankPos',(count||0)+1);$('dRank').classList.remove('hidden');
+  }catch(e){$('dErr').textContent=t('errSave');}
+  $('dSave').disabled=false;
+});
+let rankTab='today';
+async function loadRank(){
+  show('rank');const box=$('rankList');$('rankDay').textContent=rankTab==='today'?dayKey().split('-').reverse().join('/'):'';
+  document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('sel',b.dataset.v===rankTab));
+  const sb=getSB();if(!sb){box.innerHTML=`<p class="hint" style="text-align:center;margin-top:16px">${esc(t('noRank'))}</p>`;return;}
+  box.innerHTML=`<p class="hint" style="text-align:center;margin-top:16px">${esc(t('loading'))}</p>`;
+  try{
+    let q=sb.from('chis_scores').select('id,dia,nome,avatar,puntos,caramelos,avisos,expulsado');
+    if(rankTab==='today')q=q.eq('dia',dayKey());
+    const {data,error}=await q.order('puntos',{ascending:false}).order('avisos',{ascending:true}).order('created_at',{ascending:true}).limit(30);
+    if(error)throw error;
+    let ids=[];try{ids=JSON.parse(lsGet('chis-myids')||'[]');}catch(e){}
+    if(!data.length){box.innerHTML=`<p class="hint" style="text-align:center;margin-top:16px">${esc(t('empty'))}</p>`;return;}
+    const med=[ic('med1'),ic('med2'),ic('med3')];
+    box.innerHTML=data.map((r,i)=>`<div class="rrow${ids.includes(r.id)?' mine':''}"><span class="med">${med[i]||(i+1)}</span><span class="re">${headHTML(Math.max(0,Math.min(ATLAS.base.length-1,r.avatar|0)),30)}</span>
+      <span class="rn">${esc(r.nome)}<small>${r.caramelos} ${t('candies')} · ${r.avisos} ${t('warns')}${r.expulsado?' · '+t('expelled'):''}${rankTab==='always'?' · '+String(r.dia).split('-').reverse().join('/'):''}</small></span>
+      <span class="rp">${r.puntos}</span></div>`).join('');
+  }catch(e){box.innerHTML=`<p class="hint" style="text-align:center;margin-top:16px">${esc(t('errSave'))}</p>`;}
+}
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rankTab=b.dataset.v;loadRank();});
+$('rankBtn').addEventListener('click',()=>{rankTab='today';loadRank();});
+$('dRank').addEventListener('click',()=>{rankTab='today';loadRank();});
+$('rankBack').addEventListener('click',()=>{show('title');refreshDailyBtn();});
+function refreshDailyBtn(){const done=!!lsGet('chis-daily-'+dayKey());const b=$('dailyBtn');b.textContent=t('daily')+(done?' ✓':'');b.classList.toggle('done',done);}
+$('dailyBtn').addEventListener('click',()=>{renderMenu();startLocal(true);});
+
 function renderResults(list){
   list.sort((a,b)=>b.score-a.score||a.avisos-b.avisos);
   const done=list.filter(r=>r.done);
@@ -1335,14 +1428,14 @@ function netResults(){
 }
 
 /* ======================= EVENTOS XERAIS ======================= */
-$('goBtn').addEventListener('click',startLocal);
+$('goBtn').addEventListener('click',()=>startLocal(false));
 $('playBtn').addEventListener('click',()=>{show('menu');renderMenu();});
 $('backTitle').addEventListener('click',()=>show('title'));
 $('againBtn').addEventListener('click',()=>{
   if(G&&G.mode==='online'){if(NET.nr){NET.nr.presence({g:null,fin:0}).catch(()=>{});show('lobby');renderLobby();}else{show('menu');renderMenu();}}
-  else startLocal();
+  else startLocal(!!(G&&G.daily));
 });
-$('menuBtn').addEventListener('click',()=>{if(G&&G.mode==='online')leaveRoom();else{show('menu');renderMenu();}});
+$('menuBtn').addEventListener('click',()=>{if(G&&G.mode==='online')leaveRoom();else if(G&&G.daily){show('title');refreshDailyBtn();}else{show('menu');renderMenu();}});
 $('quitBtn').addEventListener('click',()=>{
   if(G){G.running=false;G.players.forEach(ringStop);}if(A.ctx)A.mus.gain.setTargetAtTime(0,A.ctx.currentTime,0.05);
   $('overlay').classList.remove('on');
@@ -1362,7 +1455,7 @@ addEventListener('keyup',e=>{const p=kbPlayer();if(!p)return;const k=e.key.toLow
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G)G.players.forEach(p=>{if(p.human){p.holding=false;p.snotHold=false;}});});
 if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',()=>{cols={};});}
 
-applyLang();renderMenu();
+applyLang();renderMenu();refreshDailyBtn();
 $('heroIc').innerHTML=ic('celofan')+ic('toffee')+ic('menta')+ic('bombon');$('doorIc').innerHTML=ic('door');$('muteBtn').innerHTML=ic('spk');
 if(NET.me.arow==null)NET.me.arow=Math.floor(Math.random()*29);$('onAv').innerHTML=headHTML(NET.me.arow,34);
 </script>
