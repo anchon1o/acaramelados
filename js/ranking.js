@@ -18,7 +18,7 @@ function dailyAfter(){
   DAILY={dia:G.daily,score:finalScore(me),candies:me.candies,avisos:me.avisos,out:me.out,arow:me.arow,saved:false};
   if(first)lsSet(key,String(DAILY.score));
   $('dailyMsg').textContent=first?t('dailyInfo'):t('already');
-  $('dForm').classList.toggle('hidden',!first);
+  $('dForm').classList.toggle('hidden',!first);$('dShare').classList.toggle('hidden',!first);
   $('dAv').innerHTML=headHTML(me.arow,34);let sv='';try{sv=localStorage.getItem('chis-name')||'';}catch(e){}$('dName').value=sv;$('dName').placeholder=t('name');
   if(!first)$('dRank').classList.remove('hidden');
 }

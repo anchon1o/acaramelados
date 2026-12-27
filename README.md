@@ -42,3 +42,7 @@ Proxecto `xogos`. O modo en liña só usa presenza (sen táboas). O ranking usa 
 - Mostras de orquestra: VSCO 2 Community Edition, Versilian Studios (CC0).
 - Toses, espirros e aplausos: gravacións CC0 de Freesound (sagetyrtle, Sempoo, bowlingballout, aneolus, jyoung20, loisgwenllian, tgfcoder, poorenglishjuggler, qubodup, pikachu09, Bramdv, oldedgar, Huminaatio, domvoice, Zajjman, Clagnut, issalcake, dianadesim, toiletrolltube), a través de ESC-50.
 - Papel de caramelo e dentes: síntese propia.
+
+## Convites á sala
+
+A sala amosa un QR e un botón «Convidar» coa ligazón `?sala=CÓDIGO`, que abre o xogo co código xa posto. O código está en `js/melloras.js` (tamén a pausa, o programa de man, a crítica e o botón de compartir o reto).

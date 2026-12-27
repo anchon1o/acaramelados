@@ -1,6 +1,6 @@
 /* ======================= CONFIG ======================= */
 const COLORS=['#e4572e','#2e86ab','#5fa84f','#a855c7'];
-const PALETTE=['#e4572e','#2e86ab','#5fa84f','#a855c7','#e0a526','#d6457f','#1fa39a','#8b5e3c','#5b6ee1','#ff8fa3'];
+const PALETTE=['#e4572e','#2e86ab','#5fa84f','#a855c7','#e0a526','#d6457f','#1fa39a','#8b5e3c','#5b6ee1','#ff8fa3','#9fb0c0','#b5c934'];
 const colorFor=i=>i<4?COLORS[i]:`hsl(${(i*67)%360} 65% 55%)`;
 const HUMAN_NAMES=['Pura','Manolo','Lola','Paco'];
 const BOT_NAMES=['Encarna','Ramiro','Fina','Celso','Maruxa','Anxo','Remedios','Xusto'];

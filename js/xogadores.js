@@ -85,7 +85,7 @@ function stepPlayer(p,dt,sec,loud){
   else if(p.holding&&!p.phone&&!p.attack){
     const c=CANDY[p.candy];p.prog+=dt/c.time;nw+=c.noise;
     candyOn(p,c);
-    if(p.prog>=1){candyDone(p);p.candies++;if(p.human)albumAdd(p.candy);p.score+=c.pts;p.lastCandy=p.candy;p.chew=1.6;p.chewPic=c.pic/1.6;p.prog=0;
+    if(p.prog>=1){candyDone(p);p.candies++;(p.byM=p.byM||[0,0,0,0])[sec.type==='mov'?sec.idx:sec.type==='pause'?(G.t<G.secs[2].t0?0:1):3]++;if(p.human)albumAdd(p.candy);p.score+=c.pts;p.lastCandy=p.candy;p.chew=1.6;p.chewPic=c.pic/1.6;p.prog=0;
       bubble(p.el,ic(c.e+'_u')+' +'+c.pts+(c.rar===3?fxi('spark_g'):''));
       if(p.candy==='bombon'&&Math.random()<.4)say(t('tBon',p.name));
       p.candy=randCandy(p.crng);if(p.candy==='avoa'&&p.human){say(t('tMyth',p.name));vib([40,40,40,40,80]);}}

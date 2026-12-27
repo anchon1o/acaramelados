@@ -83,8 +83,8 @@
 <section id="lobby" class="screen mscreen">
   <div class="programa">
     <p class="bigtitle" style="font-size:26px" data-i="lobby"></p>
-    <div class="code" id="lobCode"></div>
-    <p class="hint" style="text-align:center" data-i="share"></p>
+    <div class="lcode"><div><div class="code" id="lobCode"></div><p class="hint" id="lobHint" style="text-align:center" data-i="share"></p><button class="go2" id="lobInv" data-i="invite"></button></div>
+      <div class="linv" id="lobInvBox"><div id="lobQr"></div><small class="hidden" id="lobScan" data-i="scan"></small></div></div>
     <div class="plist" id="lobList"></div>
     <div class="block" id="lobDur">
       <h2 data-i="duration"></h2>
@@ -120,7 +120,11 @@
     <div class="stagefg" id="stagefg"><div id="podium"></div><canvas id="dirCv"></canvas></div>
   </div>
   <div class="pz bot" id="pzBot"></div>
-  <div class="overlay" id="overlay"><div class="big" id="ovBig"></div><div class="om" id="ovMsg"></div></div>
+  <div class="overlay" id="overlay"><div class="big" id="ovBig"></div><div class="om" id="ovMsg"></div><div class="ovprog" id="ovProg"></div></div>
+  <div class="pausa" id="pausa" role="dialog" aria-modal="true"><div class="pzcard">
+    <p class="bigtitle" data-i="paused"></p><p class="hint" id="pzNet"></p>
+    <button class="go" id="pzGo" data-i="resume"></button><button class="go2" id="pzOut" data-i="exitG"></button>
+  </div></div>
 </section>
 
 <!-- ===== RESULTADOS ===== -->
@@ -149,6 +153,7 @@
   <div class="programa">
     <p class="bigtitle" style="font-size:32px" data-i="endTitle"></p>
     <div class="winner" id="winner"></div>
+    <blockquote class="critica" id="critica"></blockquote>
     <div id="rlist"></div>
     <div id="rmed" class="medgrid"></div>
     <div id="dailyBox" class="hidden">
@@ -156,6 +161,7 @@
       <div id="dForm"><div class="slot"><span id="dAv" class="av" style="border:0"></span><input class="inp" id="dName" maxlength="16"></div>
       <button class="go" id="dSave" data-i="save"></button></div>
       <p class="msg" id="dErr" style="text-align:center"></p>
+      <button class="go2" id="dShare" data-i="shareD"></button>
       <button class="go2 hidden" id="dRank" data-i="ranking"></button>
     </div>
     <div class="rbtns">
@@ -176,6 +182,7 @@
 <script src="js/ranking.js"></script>
 <script src="js/enlinha.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/melloras.js"></script>
 <script src="js/inicio.js"></script>
 </body>
 </html>

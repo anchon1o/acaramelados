@@ -42,6 +42,7 @@ function startLocal(daily){
 }
 function commonStart(nUshers){
   audioQuiet();musicPrep(G.dur,G.seed);coachReset();
+  programCard();$('pausa').classList.remove('on');wake(true);
   buildOrch();makeUshers(nUshers);
   $('board').classList.toggle('hidden',G.mode!=='online');$('fullboard').classList.remove('on');
   show('game');$('ticker').textContent='';$('ticker').style.opacity=0;requestAnimationFrame(layoutHall);
@@ -50,8 +51,11 @@ function commonStart(nUshers){
 
 /* ======================= BUCLE ======================= */
 function loop(ts){
-  const dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
-  if(G&&G.running){update(dt);render();}
+  const real=(ts-lastTs)/1000,dt=Math.min(0.05,real);lastTs=ts;
+  if(G&&G.running&&!G.paused){
+    // en liña o concerto non agarda: quen volve de bloquear o móbil recupera o tempo perdido
+    if(G.mode==='online'&&real>0.05){G.t=Math.min(G.total,G.t+real-dt);if(G.t>=0)$('overlay').classList.remove('on');if(real>1)for(const p of G.players)while(p.calls.length&&p.calls[0]<G.t)p.calls.shift();}
+    update(dt);render();}
   raf=requestAnimationFrame(loop);
 }
 function update(dt){
@@ -191,7 +195,7 @@ function render(){
 /* ======================= FINAL ======================= */
 function finalScore(p){return p.out?Math.floor(p.score/2):p.score;}
 function finish(){
-  G.running=false;G.players.forEach(ringStop);
+  G.running=false;G.players.forEach(ringStop);wake(false);closePause();critica();
   if(A.ctx){musicStop(.3);G.players.forEach(candyOff);}
   $('overlay').classList.remove('on');
   albumEnd();$('rmed').innerHTML=newMedalsHTML();
