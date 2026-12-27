@@ -30,8 +30,8 @@ function neighborNoise(p){
 /* ---- accións ---- */
 function burst(p,k,amt,dur){p.bursts.push({k,amt,left:dur});}
 const isMine=p=>p.human; // son humanos neste dispositivo → soan máis
-function actCarr(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G.t+.4};burst(p,'c',0.32,0.4);p.pic=Math.max(0,p.pic-11);p.cd=0.45;SND.carr(isMine(p)?1:0.5);}
-function actTos(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G.t+.75};burst(p,'c',1.25,0.7);p.pic=Math.max(0,p.pic-58);p.cd=0.9;SND.cough(isMine(p)?1:0.55);bubble(p.el,fxi('cough'),'fx');}
+function actCarr(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G.t+.4};burst(p,'c',0.32,0.4);p.pic=Math.max(0,p.pic-11);p.cd=0.45;SND.carr(isMine(p)?1:0.5,p);}
+function actTos(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G.t+.75};burst(p,'c',1.25,0.7);p.pic=Math.max(0,p.pic-58);p.cd=0.9;SND.cough(isMine(p)?1:0.55,p);bubble(p.el,fxi('cough'),'fx');}
 function actBlowF(p){if(!canAct(p)||!p.snot)return;p.hold={pose:POSE.nose,until:G.t+.9};burst(p,'c',1.3,0.8);p.snot=null;p.snotHold=false;p.nextSnot=G.t+30+Math.random()*35;SND.trumpet(isMine(p)?1:0.5);bubble(p.el,ic('horn')+' FOOONK!','big');if(effMask('c')<0.6)say(t('tTrumpet',p.name));}
 function canAct(p){return G&&G.running&&G.t>=0&&!p.out&&!p.attack;}
 function phHang(p){const ph=p.phone;if(!ph||ph.unlocked||p.out)return;p.phone=null;ringStop(p);SND.key();
@@ -42,7 +42,7 @@ function phKey(p,d){const ph=p.phone;if(!ph||ph.unlocked||p.out)return;
   ph.pin+=d;burst(p,'w',0.22,0.1);if(isMine(p))SND.key();
   if(ph.pin.length>=4){if(ph.pin===p.pinCode){ph.unlocked=true;if(isMine(p))SND.ok();}else{ph.pin='';ph.bad=0.6;if(isMine(p))SND.bad();}}}
 function phSilent(p){const ph=p.phone;if(!ph||!ph.unlocked)return;p.phoneSet='silent';p.phone=null;ringStop(p);bubble(p.el,ic('bell'));}
-function phPlaneDone(p){p.phoneSet='plane';p.phone=null;ringStop(p);bubble(p.el,ic('plane'));}
+function phPlaneDone(p){if(p.human)medal('plane');p.phoneSet='plane';p.phone=null;ringStop(p);bubble(p.el,ic('plane'));}
 
 /* ---- simulación dunha persoa ---- */
 let MASK={w:0,c:0,sens:1};
@@ -70,7 +70,7 @@ function stepPlayer(p,dt,sec,loud){
   p.pic+=pRate*dt;p.pic=Math.max(0,p.pic);
   if(p.pic>=100&&!p.attack){p.attack={left:2.4,next:0};p.holding=false;p.snotHold=false;say(t('tAttack',p.name));}
   if(p.attack){p.attack.left-=dt;p.attack.next-=dt;
-    if(p.attack.next<=0){burst(p,'c',1.35,0.35);SND.cough(isMine(p)?1:0.55);bubble(p.el,fxi('cough')+fxi('sneeze'),'fx');p.attack.next=0.75;}
+    if(p.attack.next<=0){burst(p,'c',1.35,0.35);SND.cough(isMine(p)?1:0.55,p);bubble(p.el,fxi('cough')+fxi('sneeze'),'fx');p.attack.next=0.75;}
     if(p.attack.left<=0){p.attack=null;p.pic=25;}}
   // mocos
   if(!p.snot&&G.t>=p.nextSnot&&sec.type!=='applause')p.snot={lvl:0,prog:0,sniff:0};
@@ -80,12 +80,13 @@ function stepPlayer(p,dt,sec,loud){
       if(s.prog>=1){p.snot=null;p.snotHold=false;p.nextSnot=G.t+30+Math.random()*35;bubble(p.el,ic('hanky')+'✓');}}
   }
   // caramelo
-  if(p.chew>0){p.chew-=dt;if(isMine(p)&&Math.random()<dt*1.6)SND.clack(0.35);}
+  if(p.cs&&(p.chew>0||!p.holding||p.phone||p.attack))candyOff(p);
+  if(p.chew>0){if(isMine(p)&&A.ctx)chewTick(p,dt);p.chew-=dt;}
   else if(p.holding&&!p.phone&&!p.attack){
     const c=CANDY[p.candy];p.prog+=dt/c.time;nw+=c.noise;
-    if(A.ctx){const rate=(isMine(p)?45:18)*c.noise*dt;if(Math.random()<rate)SND.crinkle(isMine(p)?0.6:0.3);}
-    if(p.prog>=1){p.candies++;p.score+=c.pts;p.lastCandy=p.candy;p.chew=1.6;p.chewPic=c.pic/1.6;p.prog=0;
-      bubble(p.el,ic(c.e+'_u')+' +'+c.pts+(c.rar===3?fxi('spark_g'):''));if(isMine(p))SND.eat();
+    candyOn(p,c);
+    if(p.prog>=1){candyDone(p);p.candies++;if(p.human)albumAdd(p.candy);p.score+=c.pts;p.lastCandy=p.candy;p.chew=1.6;p.chewPic=c.pic/1.6;p.prog=0;
+      bubble(p.el,ic(c.e+'_u')+' +'+c.pts+(c.rar===3?fxi('spark_g'):''));
       if(p.candy==='bombon'&&Math.random()<.4)say(t('tBon',p.name));
       p.candy=randCandy(p.crng);if(p.candy==='avoa'&&p.human){say(t('tMyth',p.name));vib([40,40,40,40,80]);}}
   }

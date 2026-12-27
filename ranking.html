@@ -43,7 +43,8 @@ let lang=Q.get('lang');if(!L[lang]){try{lang=localStorage.getItem('chis-lang')}c
 const t=k=>L[lang][k];document.documentElement.lang=lang;
 const n=Math.max(1,Math.min(50,parseInt(Q.get('n'))||10));
 const C={url:'https://pmvbllviitutbnoqpnrs.supabase.co',key:'sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff'};
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// mesmo día ca o xogo: sempre hora de Madrid
+const iso=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const days={hoxe:iso(new Date()),onte:iso(new Date(Date.now()-864e5))};
 let p=Q.get('p')||'hoxe';if(p==='hoy'||p==='today')p='hoxe';if(p==='ayer'||p==='yesterday')p='onte';
 document.getElementById('sub').textContent=t('sub');document.getElementById('play').textContent='🍬 '+t('play');

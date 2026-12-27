@@ -41,6 +41,7 @@ function startLocal(daily){
   commonStart(1);
 }
 function commonStart(nUshers){
+  audioQuiet();musicPrep(G.dur);coachReset();
   buildOrch();makeUshers(nUshers);
   $('board').classList.toggle('hidden',G.mode!=='online');$('fullboard').classList.remove('on');
   show('game');$('ticker').textContent='';$('ticker').style.opacity=0;requestAnimationFrame(layoutHall);
@@ -57,7 +58,7 @@ function update(dt){
   if(G.t<0){
     G.t+=dt;const ov=$('overlay');ov.classList.add('on');
     $('ovBig').textContent=G.t<-0.2?Math.ceil(-G.t):'♪';$('ovMsg').textContent=t('tuning');
-    if(A.ctx){if(A.ready){if(Math.random()<0.05)SND.tune();}else if(Math.random()<0.25)tone(440,440*(1+(Math.random()-.5)*0.01),0.3,'sawtooth',0.012);}
+    tuneUpdate();
     if(G.t>=0)ov.classList.remove('on');
     return;
   }
@@ -70,6 +71,7 @@ function update(dt){
   G.glareCool-=dt;if(G.glare){G.glare.left-=dt;if(G.glare.left<=0)G.glare=null;}
   G.glanceCool=(G.glanceCool||0)-dt;if(G.glance>0)G.glance-=dt;
   for(const p of G.players)stepPlayer(p,dt,sec,loud);
+  coach(dt,sec,loud);
   usherUpdate(dt);
   if(G.mode==='online')netTick(dt);
   if(tickT>0){tickT-=dt;if(tickT<=0)$('ticker').style.opacity=0;}
@@ -169,7 +171,7 @@ function render(){
   const rem=Math.max(0,G.total-G.t);$('clock').textContent=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');
   const amp=sec.type==='mov'?loud*3.5:0;
   if(G.orch&&($('stagefg').clientWidth!==G.orchW||$('dirCv').offsetWidth!==G.orchDW))layoutOrch();
-  if(G.orch){let st=0;if(sec.type==='mov'){const P=PROGS[sec.idx%3];st=Math.floor((G.t-sec.t0)/(P.dur/4));}
+  if(G.orch){let st=0;if(sec.type==='mov'){st=beatStep(sec,G.t-sec.t0);}
     G.orch.forEach((g,i)=>{const slow=['cellos','bass','horns','trumpets','clarinets'].includes(g.name);const fr=(sec.type==='mov'&&loud>0.15)?Math.floor(st/(slow?2:1))%2:0;
       if(fr!==g.fr){g.fr=fr;const m=ORCH.meta[g.name],k=g.k||1;g.el.style.backgroundPosition=`${-fr*m.w*k}px ${-m.y*k}px`;}});}
   drawDirector(sec,loud);
@@ -190,8 +192,9 @@ function render(){
 function finalScore(p){return p.out?Math.floor(p.score/2):p.score;}
 function finish(){
   G.running=false;G.players.forEach(ringStop);
-  if(A.ctx)A.mus.gain.setTargetAtTime(0,A.ctx.currentTime,0.2);
+  if(A.ctx){musicStop(.3);G.players.forEach(candyOff);}
   $('overlay').classList.remove('on');
+  albumEnd();$('rmed').innerHTML=newMedalsHTML();
   if(G.mode==='online'){netFinish();return;}
   renderResults(G.players.map(p=>({name:p.name,arow:p.arow,color:p.color,score:finalScore(p),candies:p.candies,avisos:p.avisos,out:p.out,bot:!p.human,mine:false,done:true})));
   $('menuBtn').textContent=t('menu');$('againBtn').textContent=t('again');

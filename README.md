@@ -18,12 +18,23 @@ Publicado en acaramelados.vercel.app · by ancho
   - `partida.js` — inicio da partida, bucle, debuxo (director, diagrama de intensidade) e final.
   - `ranking.js` — reto do día e ranking (Supabase).
   - `enlinha.js` — modo en liña (Supabase Realtime, proxecto `xogos`).
+  - `extras.js` — caixa de caramelos, medallas e consellos da primeira partida.
   - `inicio.js` — eventos xerais e arranque.
 - `img/` — gráficos: público, director, acomodadores, orquestra, butaca, título, e as carpetas `caramelos/`, `iconos/`, `efectos/`, `decorado/`.
-- `audio/` — mostras da orquestra (VSCO 2 Community Edition, dominio público CC0, vía tonejs-instruments). Os efectos (tose, mocos, celofán…) sintetízanse en `js/son.js`.
+- `audio/musica/` — a orquestra gravada: tres movementos, en versión curta (`c`) e longa (`l`), con dúas capas sincronizadas (`p` suave, `f` tutti) que o xogo mestura segundo o matiz.
+- `audio/fx/` — papel dos caramelos por materiais (celofán, papel, prata, lata), dentes, toses, espirros, afinación e aplausos.
 - `favicon.png` — icona da pestana.
 - `chis_scores.sql` — SQL da táboa do ranking (`chis_scores`) en Supabase `xogos`.
 
 ## Supabase
 
 Proxecto `xogos`. O modo en liña só usa presenza (sen táboas). O ranking usa a táboa `chis_scores` (executar `chis_scores.sql` unha vez no SQL Editor).
+
+- `ranking.html` — ranking do reto do día para o panel de Cagando. **Non borrar.**
+
+## Créditos de son
+
+- Música (dominio público): Beethoven, Sinfonía n.º 5 (I) e n.º 7 (II); Grieg, «Na gruta do rei da montaña» (Peer Gynt). Partituras: Mutopia Project (CC0), arranxadas e recortadas para o xogo.
+- Mostras de orquestra: VSCO 2 Community Edition, Versilian Studios (CC0).
+- Toses, espirros e aplausos: gravacións CC0 de Freesound (sagetyrtle, Sempoo, bowlingballout, aneolus, jyoung20, loisgwenllian, tgfcoder, poorenglishjuggler, qubodup, pikachu09, Bramdv, oldedgar, Huminaatio, domvoice, Zajjman, Clagnut, issalcake, dianadesim, toiletrolltube), a través de ESC-50.
+- Papel de caramelo e dentes: síntese propia.
