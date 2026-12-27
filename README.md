@@ -34,7 +34,11 @@ Proxecto `xogos`. O modo en liña só usa presenza (sen táboas). O ranking usa 
 
 ## Créditos de son
 
-- Música (dominio público): Beethoven, Sinfonía n.º 5 (I) e n.º 7 (II); Grieg, «Na gruta do rei da montaña» (Peer Gynt). Partituras: Mutopia Project (CC0), arranxadas e recortadas para o xogo.
+- Música (dominio público), tres obras por movemento, escollidas pola semente do concerto:
+  - I: Beethoven, Sinfonía n.º 5; Mozart, *Eine kleine Nachtmusik*; Mozart, Sinfonía n.º 25.
+  - II: Beethoven, Sinfonía n.º 7; Pachelbel, Canon; Grieg, «A morte de Åse» (*Peer Gynt*).
+  - III: Grieg, «Na gruta do rei da montaña» e «Danza de Anitra» (*Peer Gynt*); Mozart, obertura d'*A frauta máxica*.
+- Partituras: Mutopia Project (CC0), arranxadas e recortadas para o xogo. A do Canon é de Michael Fischer v. Mollard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con cambios (instrumentación e recorte).
 - Mostras de orquestra: VSCO 2 Community Edition, Versilian Studios (CC0).
 - Toses, espirros e aplausos: gravacións CC0 de Freesound (sagetyrtle, Sempoo, bowlingballout, aneolus, jyoung20, loisgwenllian, tgfcoder, poorenglishjuggler, qubodup, pikachu09, Bramdv, oldedgar, Huminaatio, domvoice, Zajjman, Clagnut, issalcake, dianadesim, toiletrolltube), a través de ESC-50.
 - Papel de caramelo e dentes: síntese propia.

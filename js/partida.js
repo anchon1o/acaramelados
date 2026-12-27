@@ -2,7 +2,7 @@
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
 function baseGame(seed,dur){
   const c=buildConcert(seed,dur);
-  G={...c,dur,t:-4,running:true,ending:0,glareCool:0,glare:null,uq:[],players:[],ghosts:[],all:[],ushers:[]};
+  G={...c,dur,seed,t:-4,running:true,ending:0,glareCool:0,glare:null,uq:[],players:[],ghosts:[],all:[],ushers:[]};
 }
 function startLocal(daily){
   daily=daily===true;
@@ -41,7 +41,7 @@ function startLocal(daily){
   commonStart(1);
 }
 function commonStart(nUshers){
-  audioQuiet();musicPrep(G.dur);coachReset();
+  audioQuiet();musicPrep(G.dur,G.seed);coachReset();
   buildOrch();makeUshers(nUshers);
   $('board').classList.toggle('hidden',G.mode!=='online');$('fullboard').classList.remove('on');
   show('game');$('ticker').textContent='';$('ticker').style.opacity=0;requestAnimationFrame(layoutHall);
@@ -166,7 +166,7 @@ function render(){
   drawScore();
   if(G.t<0){drawDirector({type:'pause'},0);return;}
   const sec=secAt(G.t),loud=level(G.t);
-  const mvN=sec.type==='mov'?['I. Allegro con caramelle','II. Adagio sostenuto','III. Finale: Presto tossendo'][sec.idx]:sec.type==='pause'?t('pause'):t('applause');
+  const mvN=sec.type==='mov'?(G.t-sec.t0<8?A.prog[sec.idx].n:['I. Allegro con caramelle','II. Adagio sostenuto','III. Finale: Presto tossendo'][sec.idx]):sec.type==='pause'?t('pause'):t('applause');
   if($('mvName').textContent!==mvN)$('mvName').textContent=mvN;
   const rem=Math.max(0,G.total-G.t);$('clock').textContent=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');
   const amp=sec.type==='mov'?loud*3.5:0;

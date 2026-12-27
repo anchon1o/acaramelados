@@ -3,9 +3,15 @@
    (Mutopia Project, CC0). Toses e aplausos reais (Freesound, CC0). O papel dos caramelos é un modelo físico propio. */
 const A={ctx:null,muted:false};
 const audioURL=n=>'audio/'+n+'.mp3';
-/* Movementos gravados (Beethoven 5.ª/I, Beethoven 7.ª/II, Grieg «Na gruta do rei da montaña»).
-   Cada un ten dúas capas sincronizadas: p (orquestra suave) e f (tutti); o xogo mestúraas segundo o matiz. */
-const MUS={short:['m1c','m2c','m3c'],long:['m1l','m2l','m3l']};
+/* Repertorio: tres obras por movemento (dominio público). Cada gravación ten dúas capas sincronizadas,
+   p (orquestra suave) e f (tutti); o xogo mestúraas segundo o matiz. pulso = segundos por golpe de arco [curta, longa]. */
+const REP=[
+  [{f:'m1',n:'I. Beethoven · Quinta sinfonía',pulso:[0.262,0.262]},{f:'m1b',n:'I. Mozart · Eine kleine Nachtmusik',pulso:[0.4214,0.4327]},{f:'m1d',n:'I. Mozart · Sinfonía n.º 25',pulso:[0.3456,0.383]}],
+  [{f:'m2',n:'II. Beethoven · Sétima sinfonía',pulso:[0.71,0.71]},{f:'m2b',n:'II. Pachelbel · Canon',pulso:[0.9364,0.9043]},{f:'m2d',n:'II. Grieg · A morte de Åse',pulso:[1.1389,1.1528]}],
+  [{f:'m3',n:'III. Grieg · O rei da montaña',pulso:null},{f:'m3b',n:'III. Mozart · A frauta máxica',pulso:[0.3543,0.3458]},{f:'m3d',n:'III. Grieg · Danza de Anitra',pulso:[0.3814,0.3594]}]
+];
+/* O programa sae da semente do concerto: o mesmo para toda a sala e para todo o mundo no reto do día. */
+function programa(seed){const r=mulberry32((Number(seed)^0x5bd1e995)>>>0);return REP.map(l=>l[Math.floor(r()*l.length)]);}
 const FXN=['celofan','celofan-xiro','celofan-fin','papel','papel-xiro','papel-fin','prata','prata-xiro','prata-fin','lata','lata-xiro','dente1','dente2','dente3','moa1','moa2','brando1','brando2','chupa1','chupa2','boca',
  'tose1','tose2','tose3','tose4','tose5','tose6','tose7','tose8','tose9','tosina1','tosina2','tosina3','espirro1','espirro2','espirro3','espirro4','afina','aplauso'];
 function b64buf(u){const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;}
@@ -20,7 +26,7 @@ async function loadFx(){
   await Promise.all(FXN.map(async n=>{try{const b=await decode(await getAB('fx/'+n),A.ctx);A.fx[n]={b,o:onsetOf(b)};}catch(e){}}));
 }
 /* ---------- música gravada ---------- */
-function musicPrep(dur){A.names=MUS[dur==='long'?'long':'short'];A.trk={};musicStop();A.lastMov=-1;if(A.ctx)musicLoad(0);}
+function musicPrep(dur,seed){A.dur=dur==='long'?1:0;A.prog=programa(seed);A.names=A.prog.map(o=>o.f+(A.dur?'l':'c'));A.trk={};musicStop();A.lastMov=-1;if(A.ctx)musicLoad(0);}
 function musicLoad(i){
   if(!A.names||i>2||A.trk[i])return;const T=A.trk[i]={},n=A.names[i],own=A.trk;
   Promise.all(['p','f'].map(async l=>decode(await getAB('musica/'+n+'-'+l),offCtx()))).then(([p,f])=>{if(A.trk===own){T.p=p;T.f=f;}}).catch(()=>{setTimeout(()=>{if(A.trk===own)delete own[i];},4000);});
@@ -37,7 +43,7 @@ function musicStart(i,at){
 }
 /* pulso para animar a orquestra */
 function beatStep(sec,tin){
-  if(sec.idx===0)return Math.floor(tin/0.262);if(sec.idx===1)return Math.floor(tin/0.71);
+  const o=A.prog&&A.prog[sec.idx];if(o&&o.pulso)return Math.floor(tin/o.pulso[A.dur]);
   const T=sec.t1-sec.t0,x=Math.max(0,tin)/T;return Math.floor((x*0.72+x*x*0.42)*T*2);
 }
 function makeImpulse(ctx,secs,decay){
