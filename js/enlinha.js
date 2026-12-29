@@ -118,11 +118,11 @@ function netTick(dt){
     if(pr.o&&!gh.out){gh.out=true;gh.el.classList.add('out');bubble(gh.el,t('out')+'!','red');}
   }
   const live=new Set(NET.peers.map(p=>p.peer));
-  for(const gh of G.ghosts){const g=!live.has(gh.peer);if(g!==gh.gone){gh.gone=g;gh.el.classList.toggle('gone',g);}}
+  for(const gh of G.ghosts){const g=!live.has(gh.peer);if(g!==gh.gone){gh.gone=g;gh.el.classList.toggle('gone',g);gh.lab.classList.toggle('gone',g);}}
   // enviar o meu estado
   NET.send-=dt;
   if(NET.send<=0){const nP=G.all.length;NET.send=NET.nr.send?Math.max(0.5,nP*nP/50):0.2;const m=G.me;
-    let s='';if(m.holding&&m.chew<=0&&!m.phone)s+='w';if(m.attack)s+='a';if(m.phone)s+=m.phone.mode==='ring'?'p':'v';if(m.snot)s+='m';
+    let s='';if(m.holding&&m.chew<=0&&!m.phone)s+='w';if(m.attack)s+='a';if(m.phone)s+='p';if(m.snot)s+='m';
     if(m.bursts.some(b=>b.k==='c'&&b.amt>1&&b.left>0.3))s+='c';if(m.chew>1.3)s+='e';
     const st={g:NET.goId,sc:m.score,mo:Math.round(m.mol),s,nz:Math.round(m.raw*100)/100,av:m.avisos,o:m.out?1:0,ca:m.candies,fin:0};
     if(NET.nr.send)NET.nr.send(st);else NET.nr.presence(st).catch(()=>{});}

@@ -134,7 +134,7 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 @keyframes chandglow{from{filter:drop-shadow(0 0 4px rgba(255,214,120,.35))}to{filter:drop-shadow(0 0 10px rgba(255,214,120,.75))}}
 .curt{position:absolute;top:0;height:78px;width:32px;background:var(--dk-curtain) center/100% 100% no-repeat;image-rendering:pixelated;z-index:7;pointer-events:none}
 .curt.l{left:0}.curt.r{right:0;transform:scaleX(-1)}
-#rows{position:absolute;left:30px;right:6px;top:38px;bottom:0}
+#rows{position:absolute;left:29px;right:29px;top:38px;bottom:0}
 .seat{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges}
 .seat.c{filter:drop-shadow(1px 0 0 var(--pc)) drop-shadow(-1px 0 0 var(--pc)) drop-shadow(0 1px 0 var(--pc)) drop-shadow(0 -1px 0 var(--pc))}
 .seat.me{filter:drop-shadow(2px 0 0 var(--pc)) drop-shadow(-2px 0 0 var(--pc)) drop-shadow(0 2px 0 var(--pc)) drop-shadow(0 -2px 0 var(--pc)) drop-shadow(0 0 6px var(--pc))}
@@ -289,3 +289,32 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 .pausa{z-index:200}
 #lobList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}#lobList>div{padding:4px 0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobList>div>:first-child{flex:none}
+
+/* ---- capas da sala: xente < acomodadores (só polos corredores) < nomes e globos < avisos ---- */
+.hall{isolation:isolate}
+#ushers{z-index:45}#labels{position:absolute;inset:0;z-index:50;pointer-events:none}
+.door{bottom:3px;left:3px}.door.r{left:auto;right:3px}
+.lab{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:1px}
+.lab .mb{position:static;width:32px;height:3px;background:rgba(0,0,0,.7);border-radius:2px;overflow:hidden}.lab .mb b{display:block;height:100%;width:0;background:var(--warn)}
+.lab .tag{font-size:9px;line-height:1.3;font-weight:800;background:var(--pc);color:#fff;padding:0 4px;border-radius:4px;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.lab.me .tag{outline:1.5px solid #fff}.lab.gone{opacity:.35}
+.bub{bottom:auto;transform:translate(-50%,-100%)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-85%) scale(.6)}12%{opacity:1;transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-125%)}}
+#ushers .beam{position:absolute;display:none;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,242,180,.75),rgba(255,236,150,.42) 60%,rgba(255,236,150,.5) 85%,rgba(255,236,150,0));clip-path:polygon(0 44%,86% 0,96% 14%,100% 50%,96% 86%,86% 100%,0 56%);mix-blend-mode:screen}
+.usher .say{left:6px;transform:none}.usher.dta .say{left:auto;right:6px}
+.coach{top:auto;bottom:6px;z-index:60;transform:translate(-50%,14px)}
+/* ---- móbil: dúas opcións claras, sen tapar as barras ---- */
+.pmain{position:relative}
+.phone{inset:-2px;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr;gap:5px;padding:5px 6px 6px;border-radius:8px;z-index:6}
+.phone .phst{grid-column:1/-1;text-align:center;font-size:13px}
+.phone .pb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;line-height:1.1;min-width:0;min-height:44px}
+.phone .pb>*{position:relative;z-index:1}.phone .pb small{font-size:11px;font-weight:600;opacity:.92}.phone .pb img.pxi{height:26px}
+.phone .pb.plane{background:#245a86}.phone .pb.plane .pr{position:absolute;z-index:0;left:0;top:0;bottom:0;height:auto;background:#2f9a5a}
+/* ---- semáforo do caramelo ---- */
+.cbtn .ch{font-size:11px;font-weight:800;opacity:1;padding:1px 7px;border-radius:9px;letter-spacing:.3px}
+.cbtn.go1{box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 0 3px #57c06f}.cbtn.go1 .ch{background:#2f7a4a;color:#fff}
+.cbtn.go2x{box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 0 3px #e0a526}.cbtn.go2x .ch{background:#e0a526;color:#2a1216}
+.cbtn.go3{box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 0 3px #b3342a}.cbtn.go3 .ch{background:#b3342a;color:#fff}
+.usher.dta .say{right:14px}
+.pz:not(.one) .pmain{grid-template-columns:1fr 1.5fr}.pz:not(.one) .ab small{font-size:7.5px;letter-spacing:-.25px;overflow-wrap:normal}
+.pz:not(.one) .pmain{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.pz:not(.one) .agrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pz:not(.one) .ab{padding:3px 0}.pz:not(.one) .ab small{font-size:7.2px}.pz:not(.one) .cbtn .ch{font-size:8.5px;padding:1px 4px;letter-spacing:0;white-space:nowrap}.pz:not(.one) .cbtn .cn{font-size:11px}

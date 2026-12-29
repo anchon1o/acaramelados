@@ -14,7 +14,7 @@ function newPlayer(o,R){
     score:0,candies:0,mol:0,pic:15+R()*25,avisos:0,out:false,
     holding:false,prog:0,candy:randCandy(R),chew:0,chewPic:0,lastCandy:null,
     cd:0,bursts:[],attack:null,snot:null,snotHold:false,nextSnot:20+R()*30,
-    phone:null,phoneSet:'normal',calls,pinCode:String(1000+Math.floor(R()*9000)),
+    phone:null,phoneSet:'normal',calls,_pin:R(),
     flagged:false,chisCool:0,raw:0,eff:0,
     bot:o.human?null:{thr:0.55+R()*0.3,greed:R()*0.25,react:1,plan:null,cdT:0}
   },o);
@@ -34,14 +34,10 @@ function actCarr(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G
 function actTos(p){if(!canAct(p)||p.cd>0)return;p.hold={pose:POSE.cough,until:G.t+.75};burst(p,'c',1.25,0.7);p.pic=Math.max(0,p.pic-58);p.cd=0.9;SND.cough(isMine(p)?1:0.55,p);bubble(p.el,fxi('cough'),'fx');}
 function actBlowF(p){if(!canAct(p)||!p.snot)return;p.hold={pose:POSE.nose,until:G.t+.9};burst(p,'c',1.3,0.8);p.snot=null;p.snotHold=false;p.nextSnot=G.t+30+Math.random()*35;SND.trumpet(isMine(p)?1:0.5);bubble(p.el,ic('horn')+' FOOONK!','big');if(effMask('c')<0.6)say(t('tTrumpet',p.name));}
 function canAct(p){return G&&G.running&&G.t>=0&&!p.out&&!p.attack;}
-function phHang(p){const ph=p.phone;if(!ph||ph.unlocked||p.out)return;p.phone=null;ringStop(p);SND.key();
-  if(p.calls.length<6)p.calls.push(G.t+15+Math.random()*18),p.calls.sort((a,b)=>a-b);}
-function phPaper(p){const ph=p.phone;if(!ph||p.out)return;ph.paperT=2.6;burst(p,'w',0.3,0.9);SND.rummage(isMine(p)?1:0.4);}
-function phKey(p,d){const ph=p.phone;if(!ph||ph.unlocked||p.out)return;
-  if(d==='x'){ph.pin=ph.pin.slice(0,-1);return;}
-  ph.pin+=d;burst(p,'w',0.22,0.1);if(isMine(p))SND.key();
-  if(ph.pin.length>=4){if(ph.pin===p.pinCode){ph.unlocked=true;if(isMine(p))SND.ok();}else{ph.pin='';ph.bad=0.6;if(isMine(p))SND.bad();}}}
-function phSilent(p){const ph=p.phone;if(!ph||!ph.unlocked)return;p.phoneSet='silent';p.phone=null;ringStop(p);bubble(p.el,ic('bell'));}
+/* O móbil: colgar é inmediato pero volven chamar; o modo avión pide PLANE_T segundos coa man enriba (soa á metade) e resolve para sempre. */
+const PLANE_T=1.8;
+function phHang(p){if(!p.phone||p.out)return;p.phone=null;ringStop(p);if(isMine(p))SND.key();
+  if(p.calls.length<4)p.calls.push(G.t+13+Math.random()*10),p.calls.sort((a,b)=>a-b);}
 function phPlaneDone(p){if(p.human)medal('plane');p.phoneSet='plane';p.phone=null;ringStop(p);bubble(p.el,ic('plane'));}
 
 /* ---- simulación dunha persoa ---- */
@@ -55,14 +51,13 @@ function stepPlayer(p,dt,sec,loud){
   for(let i=p.bursts.length-1;i>=0;i--){const b=p.bursts[i];b.left-=dt;if(b.left<=0){p.bursts.splice(i,1);continue;}if(b.k==='w')nw+=b.amt;else nc+=b.amt;}
   // móbil
   if(!p.phone&&p.phoneSet!=='plane'&&p.calls.length&&G.t>=p.calls[0]&&sec.type!=='applause'){
-    p.calls.shift();p.phone={mode:p.phoneSet==='silent'?'vib':'ring',t:0,pin:'',unlocked:false,paperT:0,planeProg:0,planeHold:false,bad:0};if(p.human)vib([300,150,300]);
-    if(p.phone.mode==='ring')say(t('tPhone',p.name));
+    p.calls.shift();p.phone={mode:'ring',t:0,planeProg:0,planeHold:false};p.holding=false;if(p.human)vib([300,150,300]);
+    say(t('tPhone',p.name));
     if(p.bot)p.bot.plan=null;
   }
-  if(p.phone){const ph=p.phone;ph.t+=dt;ph.paperT-=dt;ph.bad-=dt;
-    if(ph.mode==='ring'){nw+=Math.min(1,0.45+ph.t*0.15);const on=(ph.t%1.2)<0.7&&((ph.t*14|0)%2===0);ringOsc(p,on,((ph.t*7|0)%2)?1320:1580,(isMine(p)?0.035:0.016)*Math.min(1,0.4+ph.t*0.25));}
-    else{nw+=0.2;const on=(ph.t%1)<0.5;ringOsc(p,on,95,(isMine(p)?0.05:0.02));}
-    if(ph.unlocked&&ph.planeHold){ph.planeProg+=dt/2;if(ph.planeProg>=1)phPlaneDone(p);}
+  if(p.phone){const ph=p.phone,tapa=ph.planeHold;ph.t+=dt;
+    nw+=Math.min(1,.35+ph.t*.2)*(tapa?.5:1);ringOn(p,Math.min(1,.45+ph.t*.2),tapa);
+    if(tapa){ph.planeProg+=dt/PLANE_T;if(ph.planeProg>=1)phPlaneDone(p);}else ph.planeProg=Math.max(0,ph.planeProg-dt*.6);
   }
   // picor e tose
   const pRate=(sec.type==='pause'?2.4:1.15);
@@ -94,6 +89,7 @@ function stepPlayer(p,dt,sec,loud){
   const nb=neighborNoise(p)*0.6;
   const mW=Math.max(MASK.w,nb),mC=Math.max(MASK.c,nb);
   const eff=nw*(1-0.92*mW)*MASK.sens+nc*(1-0.92*mC);
+  {const c=CANDY[p.candy],q=(1-.92*mW)*MASK.sens*c.noise*34-2.5,d=q*c.time*(1-p.prog);p.risk=p.mol+d>=66&&q>4?2:d<8?0:d<24?1:2;}
   p.raw=Math.min(1,nw+nc);p.eff=eff;
   p.mol=Math.max(0,Math.min(100,p.mol+eff*34*dt-2.5*dt));
   p.chisCool-=dt;
@@ -122,27 +118,25 @@ function botThink(p,dt,sec,loud){
   // móbil
   if(p.phone){
     const ph=p.phone;
-    if(!b.plan){b.plan={t:0.8+Math.random()*2,kind:Math.random()<0.4?'hang':(Math.random()<0.6?'silent':'plane'),step:0};}
+    if(!b.plan)b.plan={t:.6+Math.random()*1.2,kind:Math.random()<.45?'hang':'plane'};
     b.plan.t-=dt;
-    if(b.plan.t<=0){
-      if(b.plan.kind==='hang'){phHang(p);b.plan=null;}
-      else if(!ph.unlocked){b.plan.step++;b.plan.t=0.4+Math.random()*0.7;if(b.plan.step===1)phPaper(p);else if(b.plan.step>=2){burst(p,'w',0.2,0.1);if(b.plan.step>=5)ph.unlocked=true;}}
-      else if(b.plan.kind==='silent'){phSilent(p);b.plan=null;}
-      else{ph.planeHold=true;}
-    }
+    if(b.plan.t<=0){if(b.plan.kind==='hang'){phHang(p);b.plan=null;}else ph.planeHold=true;}
   }
 }
 
 /* ======================= ACOMODADORES ======================= */
 function hallPt(el){const h=$('hall').getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-h.left+r.width/2,y:r.top-h.top+r.height*0.8};}
-function homePt(){return{x:14,y:$('hall').clientHeight-8};}
+/* Andan só polos dous corredores laterais, nunca por riba da xente: chegan á altura da fila e apuntan coa lanterna. */
+function aisleX(side){return side<0?14:$('hall').clientWidth-14;}
+function homePt(side){return{x:aisleX(side),y:$('hall').clientHeight-8};}
 function makeUshers(n){
   $('ushers').innerHTML='';G.ushers=[];G.ushStyle=Math.random()<.5?0:1;
   for(let i=0;i<n;i++){
     const el=document.createElement('div');el.className='usher';el.style.display='none';
-    el.innerHTML=`<span class="say">${esc(t('usherSay'))}</span><span class="body"></span><span class="beam"></span>`;
+    el.innerHTML=`<span class="say">${esc(t('usherSay'))}</span><span class="body"></span>`;
+    const beam=document.createElement('div');beam.className='beam';$('ushers').appendChild(beam);
     $('ushers').appendChild(el);
-    G.ushers.push({el,body:el.querySelector('.body'),state:'home',x:0,y:0,path:[],seg:0,wait:0,cool:i*1.5,target:null,kind:0,anim:0,dx:0,dy:0,act:9});
+    G.ushers.push({el,beam,side:-1,body:el.querySelector('.body'),state:'home',x:0,y:0,path:[],seg:0,wait:0,cool:i*1.5,target:null,kind:0,anim:0,dx:0,dy:0,act:9});
   }
 }
 function ushFrame(u,fr){
@@ -151,16 +145,15 @@ function ushFrame(u,fr){
   b.style.backgroundPosition=`${-fr*W*k}px ${-u.kind*H*k}px`;
 }
 function usherUpdate(dt){
-  const speed=Math.max(80,$('hall').clientWidth/3.6),AX=20;
+  const speed=Math.max(80,$('hall').clientWidth/3.6);
   for(const u of G.ushers){
     const el=u.el;
     if(u.state==='home'){
-      el.style.display='none';u.cool-=dt;
+      el.style.display='none';u.beam.style.display='none';u.cool-=dt;
       while(G.uq.length&&G.uq[0].out)G.uq.shift();
       if(u.cool<=0&&G.uq.length){
-        u.target=G.uq.shift();const s=hallPt(u.target.el),h=homePt();
-        const sw=(G.seatK||1)*ATLAS.cell[0];
-        u.x=AX;u.y=h.y;u.path=[{x:AX,y:s.y},{x:Math.max(AX+10,s.x-sw*0.8),y:s.y}];u.seg=0;u.state='going';
+        u.target=G.uq.shift();u.side=(u.target.seat%G.cols)<(G.cols-1)/2||((u.target.seat%G.cols)===(G.cols-1)/2&&Math.random()<.5)?-1:1;const s=hallPt(u.target.el),h=homePt(u.side);
+        u.x=h.x;u.y=h.y;u.path=[{x:h.x,y:s.y}];u.seg=0;u.state='going';
         const fem=Math.random()<.5;u.kind=G.ushStyle*2+(fem?1:0);
         say(t(fem?'tUsherF':'tUsher',u.target.name));
       }
@@ -171,22 +164,26 @@ function usherUpdate(dt){
     if(u.state==='going'||u.state==='back'){
       const pt=u.path[u.seg],dx=pt.x-u.x,dy=pt.y-u.y,d=Math.hypot(dx,dy),st=speed*dt;
       u.anim+=dt*7;const cyc=Math.floor(u.anim);
-      if(Math.abs(dy)>Math.abs(dx)){fr=dy<0?12:cyc%4;}else{fr=4+cyc%5;flip=dx<0;}
+      fr=dy<0?12:cyc%4;
       if(d<=st){u.x=pt.x;u.y=pt.y;u.seg++;
         if(u.seg>=u.path.length){if(u.state==='going')judge(u);else{u.state='home';u.cool=2.5;if(u.target)u.target.flagged=false;u.target=null;}}}
       else{u.x+=dx/d*st;u.y+=dy/d*st;}
       if(fr===12&&cyc%2)el.style.marginTop='-1px';else el.style.marginTop='0';
     }else if(u.state==='inspect'){
-      fr=u.act;u.wait-=dt;
-      if(u.wait<=0){const h=homePt();u.path=[{x:AX,y:u.y},{x:AX,y:h.y}];u.seg=0;u.state='back';}
+      fr=u.act;flip=u.side>0;u.wait-=dt;
+      if(u.wait<=0){const h=homePt(u.side);u.path=[{x:h.x,y:h.y}];u.seg=0;u.state='back';}
     }
     ushFrame(u,fr);
     el.classList.toggle('flip',flip);
-    el.classList.toggle('beamon',u.state==='inspect'&&u.act===9);
+    pointBeam(u);el.classList.toggle('dta',u.side>0);
     el.classList.toggle('shh',u.state==='inspect'&&u.act===10);
     el.style.left=u.x+'px';el.style.top=u.y+'px';
-    if(G.lay){const L=G.lay,rf=(G.rows-1)-(u.y-L.y0-L.sh*0.8)/L.step;const r=Math.max(0,Math.min(G.rows,Math.ceil(rf-0.05)));el.style.zIndex=String((10+G.rows-r)*2+1);}
   }
+}
+function pointBeam(u){ // o feixe da lanterna vai do corredor ata a butaca
+  const b=u.beam;if(u.state!=='inspect'||!u.target){b.style.display='none';return;}
+  const k=G.seatK||1,s=hallPt(u.target.el),x0=u.x-u.side*9*k,y0=u.y-34*k,x1=s.x,y1=s.y-26*k,L=Math.hypot(x1-x0,y1-y0)+22*k,h=46*k;
+  b.style.display='block';b.style.width=L+'px';b.style.height=h+'px';b.style.left=x0+'px';b.style.top=(y0-h/2)+'px';b.style.transform=`rotate(${Math.atan2(y1-y0,x1-x0)}rad)`;
 }
 function judge(u){
   const p=u.target;u.state='inspect';u.wait=1.6;u.act=9;

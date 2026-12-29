@@ -18,7 +18,7 @@ function buildHall(n,R){
       if(!blocked(i)&&seats.every(s=>Math.abs(Math.floor(s/cols)-r)+Math.abs(s%cols-c)>1))seats.push(i);}
     while(seats.length<n){const x=Math.floor(R()*total);if(!seats.includes(x))seats.push(x);}}
   else{const idx=[...Array(total).keys()].filter(i=>!blocked(i));for(let i=idx.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}seats=idx.slice(0,n);}
-  const box=$('rows');box.innerHTML='';seatEls=new Array(total);G.fill={};
+  const box=$('rows');box.innerHTML='';$('labels').innerHTML='';seatEls=new Array(total);G.fill={};
   for(let i=0;i<total;i++){
     const el=document.createElement('div');el.className='seat';box.appendChild(el);seatEls[i]=el;
     if(!seats.includes(i)){const empty=R()<.1;G.fill[i]={row:empty?-1:Math.floor(R()*ATLAS.base.length),base:R()<.12?POSE.sleep:POSE.calm,shush:0};}
@@ -29,6 +29,7 @@ function buildHall(n,R){
 }
 function layoutHall(){
   if(!G||!seatEls.length)return;
+  const hh=$('hall').clientHeight;$('dirCv').style.height=hh<210?Math.max(64,Math.round(hh*.56))+'px':'';
   const box=$('rows'),W=box.clientWidth,H=box.clientHeight,[CWa,CHa]=ATLAS.cell,ST=0.62;
   let sw=W/G.cols, shFromH=H/(1+ST*(G.rows-1));
   sw=Math.min(sw,shFromH*CWa/CHa); const k=sw/CWa, sh=CHa*k, step=sh*ST;
@@ -39,6 +40,7 @@ function layoutHall(){
     el.style.backgroundSize=`${CWa*10*k}px ${CHa*ATLAS.base.length*k}px`;el._k=null;}
   for(const i in (G.fill||{}))setSprite(seatEls[i],G.fill[i].row,G.fill[i].base,true);
   for(const p of (G.all||[]))if(p.el)setSprite(p.el,p.out?-1:p.arow,p._pose||0,true);
+  for(const p of (G.all||[]))placeLab(p);
   if(G.orch)layoutOrch();
 }
 function setSprite(el,row,pose,force){
@@ -51,9 +53,9 @@ function setSprite(el,row,pose,force){
 addEventListener('resize',()=>{if(G&&G.running)layoutHall();});
 function attachSeat(p,meFlag){
   const el=seatEls[p.seat];el.classList.add('c');if(meFlag)el.classList.add('me');el.style.setProperty('--pc',p.color);
-  el.innerHTML=`<i class="mb"><b></b></i><span class="tag">${esc(p.name)}</span>`;
+  const lb=document.createElement('div');lb.className='lab'+(meFlag?' me':'');lb.style.setProperty('--pc',p.color);lb.innerHTML=`<i class="mb"><b></b></i><span class="tag">${esc(p.name)}</span>`;$('labels').appendChild(lb);p.lab=lb;
   delete G.fill[p.seat];
-  p.el=el;p.mb=el.querySelector('.mb b');setSprite(el,p.arow,0,true);
+  p.el=el;p.mb=lb.querySelector('.mb b');placeLab(p);setSprite(el,p.arow,0,true);
 }
 function neighbourSeat(p){
   const r=Math.floor(p.seat/G.cols),c=p.seat%G.cols,o=[];
@@ -61,7 +63,12 @@ function neighbourSeat(p){
   const j=o[Math.floor(Math.random()*o.length)];if(G.fill&&G.fill[j]&&G.fill[j].row>=0)G.fill[j].shush=G.t+1.6;
   return seatEls[j]||p.el;
 }
-function bubble(el,txt,cls){if(!el)return;const b=document.createElement('span');b.className='bub'+(cls?' '+cls:'');b.innerHTML=txt;el.appendChild(b);setTimeout(()=>b.remove(),1500);}
+/* Nomes, barras e globos van nunha capa propia por riba de toda a xente: así ninguén os tapa. */
+function seatTop(el){const r=$('rows');return{x:r.offsetLeft+parseFloat(el.style.left||0)+parseFloat(el.style.width||0)/2,y:r.offsetTop+parseFloat(el.style.top||0)};}
+function edgeX(x,w){const W=$('hall').clientWidth;return Math.max(w/2+3,Math.min(W-w/2-3,x));}
+function placeLab(p){if(!p.lab||!p.el)return;const s=seatTop(p.el);p.lab.style.left=edgeX(s.x,p.lab.offsetWidth||40)+'px';p.lab.style.top=Math.max(44,s.y+5)+'px';}
+function bubble(el,txt,cls){if(!el)return;const b=document.createElement('span');b.className='bub'+(cls?' '+cls:'');b.innerHTML=txt;$('labels').appendChild(b);
+  const s=seatTop(el);b.style.left=edgeX(s.x,b.offsetWidth||30)+'px';b.style.top=Math.max(34+(b.offsetHeight||16),cls==='fx'?s.y+parseFloat(el.style.height||60)*.72:s.y-9)+'px';setTimeout(()=>b.remove(),1500);}
 let tickT=0;
 function say(msg){const tk=$('ticker');tk.textContent=msg;tk.style.opacity=1;tickT=3.2;}
 
@@ -125,26 +132,22 @@ function buildPanel(p){
     <button class="ab tos">${ic('cloud')}<small>${t('tosF')}</small></button>
     <button class="ab bs">${ic('hanky')}<small>${t('panoS')}</small><i class="pr"></i></button>
     <button class="ab bf">${ic('horn')}<small>${t('panoF')}</small></button>
-   </div></div>
-  <div class="phone hidden"><div class="phnote"></div>
-   <div class="pl"><div class="phst"></div><div class="phpin">····</div>
-    <div style="display:flex;gap:4px"><button class="pb red hang">${ic('handset')} ${t('hang')}</button></div>
-    <div style="display:flex;gap:4px"><button class="pb paper">${ic('note')} ${t('paper')}</button></div></div>
-   <div class="keypad">${['1','2','3','4','5','6','7','8','9','x','0',''].map(k=>k?`<button data-k="${k}">${k==='x'?'⌫':k}</button>`:'<span></span>').join('')}</div>
-   <div class="opn"><button class="pb ok sil">${ic('bell')} ${t('silent')}</button><button class="pb plane">${ic('plane')} ${t('plane')} <small>(${t('planeHold')})</small><i class="pr"></i></button></div>
+   </div>
+   <div class="phone hidden"><div class="phst">${ic('phone')} ${t('ring')}</div>
+    <button class="pb red hang">${ic('handset')}<b>${t('hang')}</b><small>${t('again2')}</small></button>
+    <button class="pb plane"><i class="pr"></i>${ic('plane')}<b>${t('plane')}</b><small>${t('never')}</small></button>
+   </div>
   </div>`;
   const q=s=>el.querySelector(s);
   p.ui={el,ps:q('.ps'),pav:q('.pav'),pic:q('.pic b'),picBar:q('.bar.pic'),moc:q('.moc b'),mol:q('.mol b'),molBar:q('.bar.mol'),
     cb:q('.cbtn'),ce:q('.ce'),cn:q('.cn'),ch:q('.ch'),cm:q('.cm'),crib:q('.crib'),carr:q('.carr'),tos:q('.tos'),bs:q('.bs'),bsPr:q('.bs .pr'),bf:q('.bf'),
-    phone:q('.phone'),phst:q('.phst'),phpin:q('.phpin'),phnote:q('.phnote'),planePr:q('.plane .pr'),last:{}};
+    phone:q('.phone'),plane:q('.plane'),planePr:q('.plane .pr'),last:{}};
   holdBind(p.ui.cb,()=>{if(!p.out)p.holding=true;},()=>{p.holding=false;});
   tapBind(p.ui.carr,()=>actCarr(p));tapBind(p.ui.tos,()=>actTos(p));
   holdBind(p.ui.bs,()=>{if(p.snot&&!p.out)p.snotHold=true;},()=>{p.snotHold=false;});
   tapBind(p.ui.bf,()=>actBlowF(p));
-  tapBind(q('.hang'),()=>phHang(p));tapBind(q('.paper'),()=>phPaper(p));
-  el.querySelectorAll('.keypad button').forEach(b=>tapBind(b,()=>phKey(p,b.dataset.k)));
-  tapBind(q('.sil'),()=>phSilent(p));
-  holdBind(q('.plane'),()=>{if(p.phone&&p.phone.unlocked)p.phone.planeHold=true;},()=>{if(p.phone){p.phone.planeHold=false;p.phone.planeProg=0;}});
+  tapBind(q('.hang'),()=>phHang(p));
+  holdBind(q('.plane'),()=>{if(p.phone&&!p.out)p.phone.planeHold=true;},()=>{if(p.phone)p.phone.planeHold=false;});
   return el;
 }
 function setTxt(u,k,el,v){if(u.last[k]!==v){u.last[k]=v;el.textContent=v;}}
@@ -163,7 +166,7 @@ function renderPanel(p){
     u.cb.classList.remove('rar0','rar1','rar2','rar3');u.cm.innerHTML='';u.crib.textContent='';
     if(p.out){u.ce.innerHTML=seatIc();u.cn.textContent=t('out');u.ch.textContent='';}
     else if(p.chew>0){u.ce.innerHTML=ic((p.lastCandy||'cafe')+'_u','chewing');const ci=u.ce.firstChild;if(ci)ci.style.width=(u.cb.clientWidth>=150?96:48)+'px';u.cn.textContent=t('chew');u.ch.textContent='';}
-    else{u.ce.innerHTML=ic(c.e);const ci=u.ce.firstChild;if(ci){const cw=u.cb.clientWidth;ci.style.width=(cw>=150?96:48)+'px';}u.cn.textContent=T[lang].candy[p.candy];const nd=c.noise<0.35?1:c.noise<0.75?2:3;u.cm.innerHTML=`<b>${c.pts} ${t('pts')}</b> · ${t('noise')} <span class="nz">${'●'.repeat(nd)}${'○'.repeat(3-nd)}</span>`;u.ch.textContent=t('hold');u.cb.classList.add('rar'+c.rar);u.crib.textContent=T[lang].rar[c.rar];}}
+    else{u.ce.innerHTML=ic(c.e);const ci=u.ce.firstChild;if(ci){const cw=u.cb.clientWidth;ci.style.width=(cw>=150?96:48)+'px';}u.cn.textContent=T[lang].candy[p.candy];const nd=c.noise<0.35?1:c.noise<0.75?2:3;u.cm.innerHTML=`<b>${c.pts} ${t('pts')}</b> · ${t('noise')} <span class="nz">${'●'.repeat(nd)}${'○'.repeat(3-nd)}</span>`;u.cb.classList.add('rar'+c.rar);u.crib.textContent=T[lang].rar[c.rar];}}
   const busy=p.out||!!p.attack;
   u.carr.disabled=busy;u.tos.disabled=busy;u.bs.disabled=busy||!p.snot;u.bf.disabled=busy||!p.snot;
   u.tos.classList.toggle('hot',p.pic>=70&&!busy);u.carr.classList.toggle('hot',p.pic>=50&&!busy);
@@ -171,12 +174,9 @@ function renderPanel(p){
   u.bsPr.style.width=(p.snot?p.snot.prog*100:0)+'%';
   const ph=p.phone;
   u.phone.classList.toggle('hidden',!ph||p.out);
-  if(ph){
-    u.phone.classList.toggle('open',ph.unlocked);
-    {const key=ph.unlocked?'u':ph.mode;if(u.last.phst!==key){u.last.phst=key;u.phst.innerHTML=ph.unlocked?ic('lock')+' '+t('unlocked'):(ph.mode==='ring'?ic('phone')+' '+t('ring'):ic('vib')+' '+t('vib'));}}
-    setTxt(u,'phpin',u.phpin,(ph.pin+'····').slice(0,4).replace(/\d/g,'●'));
-    u.phpin.classList.toggle('bad',ph.bad>0);
-    const show=ph.paperT>0;u.phnote.style.display=show?'block':'none';if(show)setTxt(u,'note',u.phnote,'PIN '+p.pinCode);
-    u.planePr.style.width=(ph.planeProg*100)+'%';
-  }
+  if(ph)u.planePr.style.width=(ph.planeProg*100)+'%';
+  // semáforo do caramelo: canto molestaría rematalo agora mesmo
+  const rk=(p.out||p.chew>0||ph||G.t<0)?-1:(p.risk??-1);
+  if(u.last.rk!==rk){u.last.rk=rk;u.cb.classList.toggle('go1',rk===0);u.cb.classList.toggle('go2x',rk===1);u.cb.classList.toggle('go3',rk===2);}
+  if(!p.out&&p.chew<=0)setTxt(u,'chT',u.ch,rk<0?t('hold'):t('go'+(rk+1)));else u.last.chT=null;
 }

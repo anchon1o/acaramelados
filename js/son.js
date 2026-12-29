@@ -1,6 +1,6 @@
 /* ======================= AUDIO ======================= */
 /* Orquestra gravada con mostras reais (VSCO 2 Community Edition, CC0) a partir de partituras de dominio público
-   (Mutopia Project, CC0). Toses e aplausos reais (Freesound, CC0). O papel dos caramelos é un modelo físico propio. */
+   (Mutopia Project, CC0). Toses e aplausos reais (Freesound, CC0). O papel dos caramelos sae de gravacións reais (Freesound e outras, CC0) cortadas en xestos soltos. */
 const A={ctx:null,muted:false};
 const audioURL=n=>'audio/'+n+'.mp3';
 /* Repertorio: tres obras por movemento (dominio público). Cada gravación ten dúas capas sincronizadas,
@@ -12,7 +12,8 @@ const REP=[
 ];
 /* O programa sae da semente do concerto: o mesmo para toda a sala e para todo o mundo no reto do día. */
 function programa(seed){const r=mulberry32((Number(seed)^0x5bd1e995)>>>0);return REP.map(l=>l[Math.floor(r()*l.length)]);}
-const FXN=['celofan','celofan-xiro','celofan-fin','papel','papel-xiro','papel-fin','prata','prata-xiro','prata-fin','lata','lata-xiro','dente1','dente2','dente3','moa1','moa2','brando1','brando2','chupa1','chupa2','boca',
+const _xs=(n,k)=>Array.from({length:k},(_,i)=>n+(i+1));
+const FXN=['celofan-xiro','celofan-fin','papel-xiro','papel-fin','prata-xiro','prata-fin',..._xs('celofan',6),..._xs('papel',6),..._xs('prata',5),'mobil','lata','lata-xiro','dente1','dente2','dente3','moa1','moa2','brando1','brando2','chupa1','chupa2','boca',
  'tose1','tose2','tose3','tose4','tose5','tose6','tose7','tose8','tose9','tosina1','tosina2','tosina3','espirro1','espirro2','espirro3','espirro4','afina','aplauso'];
 function b64buf(u){const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;}
 async function getAB(n){const u=audioURL(n);if(u.startsWith('data:'))return b64buf(u);const r=await fetch(u);if(!r.ok)throw 0;return r.arrayBuffer();}
@@ -165,20 +166,26 @@ const femOf=p=>!!(p&&p.arow!=null&&ATLAS.female.includes(p.arow));
 /* ---- envoltorios: cada material cruxe distinto ---- */
 const PAPEL={violeta:['lata',1.12],regaliz:['lata',.92],eucalipto:['lata',1],toffee:['papel',1],cafe:['celofan',1],limon:['celofan',1.1],menta:['celofan',.94],fresa:['celofan',1.04],miel:['celofan',.9],piruleta:['celofan',.8],bombon:['prata',.92],avoa:['prata',1.1]};
 const SOFT={toffee:1,bombon:1,regaliz:1};
+const XESTOS={celofan:6,papel:6,prata:5};
+/* Cada xesto é unha gravación curta distinta; encadéanse ao chou, con pequenas pausas dos dedos, para que nunca soe a bucle. */
 function candyOn(p,c){
-  if(!A.ctx)return;const W=PAPEL[p.candy]||PAPEL.cafe,mine=isMine(p);
+  if(!A.ctx)return;const W=PAPEL[p.candy]||PAPEL.cafe,mine=isMine(p),t0=now();
   if(p.cs&&p.cs.k!==p.candy)candyOff(p);
+  const v=(mine?1.15:.42)*(.34+.66*c.noise)*(.78+.4*p.prog);
   if(!p.cs){
-    const f=A.fx&&A.fx[W[0]];if(!f)return;const t0=now(),s=A.ctx.createBufferSource(),g=A.ctx.createGain();
-    s.buffer=f.b;s.loop=true;s.loopStart=0.06;s.loopEnd=f.b.duration-0.06;s.playbackRate.value=W[1]*rnd(.96,1.04);
-    g.gain.value=0;s.connect(g);g.connect(panTo(out(!mine),mine?0:panOf(p)));s.start(t0,rnd(.1,f.b.duration-.3));
-    p.cs={k:p.candy,s,g,r:s.playbackRate.value};
-    if(p.prog<.08)fx(W[0]+'-xiro',mine?.8:.3,{far:!mine,pan:mine?0:panOf(p),rate:W[1]*rnd(.94,1.06)});
+    const g=A.ctx.createGain();g.gain.value=v;g.connect(panTo(out(!mine),mine?0:panOf(p)));p.cs={k:p.candy,g,s:null,next:t0,last:0};
+    if(W[0]==='lata'){const f=A.fx.lata;if(!f){p.cs=null;return;}const s=A.ctx.createBufferSource();s.buffer=f.b;s.loop=true;s.loopStart=.06;s.loopEnd=f.b.duration-.06;s.playbackRate.value=W[1]*rnd(.96,1.04);s.connect(g);s.start(t0,rnd(.1,f.b.duration-.3));p.cs.s=s;p.cs.next=1e9;}
+    if(p.prog<.08){const x=fx(W[0]+'-xiro',mine?.95:.34,{far:!mine,pan:mine?0:panOf(p),rate:W[1]*rnd(.94,1.06)});if(x&&W[0]!=='lata')p.cs.next=t0+x.buffer.duration*.62;}
   }
-  // canto máis avanza, máis nervioso
-  const v=(mine?.95:.34)*(.38+.62*c.noise)*(.8+.35*p.prog);p.cs.g.gain.setTargetAtTime(v,now(),.03);p.cs.s.playbackRate.setTargetAtTime(p.cs.r*(1+.14*p.prog),now(),.1);
+  p.cs.g.gain.setTargetAtTime(v,t0,.03);
+  if(t0>=p.cs.next){
+    let i;do{i=1+Math.floor(Math.random()*XESTOS[W[0]]);}while(i===p.cs.last);
+    const f=A.fx[W[0]+i];if(!f)return;const s=A.ctx.createBufferSource(),e=A.ctx.createGain(),r=W[1]*rnd(.92,1.08)*(1+.1*p.prog);
+    s.buffer=f.b;s.playbackRate.value=r;e.gain.value=rnd(.72,1.05);s.connect(e);e.connect(p.cs.g);s.start(t0);p.cs.last=i;p.cs.s=s;
+    p.cs.next=t0+f.b.duration/r*(Math.random()<.22?1.1:rnd(.7,.88)-.1*p.prog);
+  }
 }
-function candyOff(p){const c=p.cs;if(!c)return;p.cs=null;const t0=now();c.g.gain.cancelScheduledValues(t0);c.g.gain.setTargetAtTime(0,t0,.018);try{c.s.stop(t0+.12);}catch(e){}}
+function candyOff(p){const c=p.cs;if(!c)return;p.cs=null;const t0=now();c.g.gain.cancelScheduledValues(t0);c.g.gain.setTargetAtTime(0,t0,.02);if(c.s)try{c.s.stop(t0+.14);}catch(e){}setTimeout(()=>c.g.disconnect(),400);}
 function candyDone(p){ // último tirón e á boca
   if(!A.ctx)return;const W=PAPEL[p.candy]||PAPEL.cafe,mine=isMine(p),o={far:!mine,pan:mine?0:panOf(p)};candyOff(p);
   if(W[0]!=='lata')fx(W[0]+'-fin',mine?.75:.28,{...o,rate:W[1]});
@@ -208,7 +215,6 @@ const SND={
   key:()=>tone(1400,1400,0.06,'square',0.025),
   bad:()=>tone(200,160,0.25,'square',0.04),
   ok:()=>{tone(880,1320,0.12,'sine',0.08)},
-  rummage:v=>{if(!A.ctx)return;for(let i=0;i<4;i++)fx('papel-xiro',.5*v,{at:i*.2+rnd(0,.06),rate:rnd(.75,1)});},
   glare:()=>{if(!A.ctx)return;const t=now();tap(t,0.8);tap(t+0.14,0.8);}
 };
 function tuneUpdate(){ // a orquestra afina durante a conta atrás
@@ -216,10 +222,11 @@ function tuneUpdate(){ // a orquestra afina durante a conta atrás
     g.gain.setTargetAtTime(0,now()+Math.max(0,-G.t)-.15,.12);A.tuneS=s;}
 }
 function audioQuiet(){if(!A.ctx)return;musicStop(.15);for(const k of ['tuneS','clapS'])if(A[k]){try{A[k].stop(now()+.05);}catch(e){}A[k]=null;}A.synth.gain.setTargetAtTime(0,now(),.05);if(G)G.players.forEach(candyOff);}
-function ringOsc(p,on,freq,vol){
-  if(!A.ctx)return;
-  if(!p.ringO){const o=A.ctx.createOscillator();o.type='square';const bp=filt('bandpass',1800,0.9);const g=A.ctx.createGain();g.gain.value=0;o.connect(bp);bp.connect(g);g.connect(A.sfx);o.start();p.ringO=o;p.ringG=g;}
-  p.ringO.frequency.value=freq;p.ringG.gain.setTargetAtTime(on?vol*1.6:0,A.ctx.currentTime,0.004);
+/* o móbil: tapado coa man soa máis baixo e apagado */
+function ringOn(p,v,tapa){
+  if(!A.ctx)return;const mine=isMine(p);
+  if(!p.ringO){const f=A.fx&&A.fx.mobil;if(!f)return;const s=A.ctx.createBufferSource(),lp=filt('lowpass',9000,.5),g=A.ctx.createGain();s.buffer=f.b;s.loop=true;s.loopEnd=f.b.duration+0;g.gain.value=0;s.connect(lp);lp.connect(g);g.connect(panTo(out(!mine),mine?0:panOf(p)));s.start();p.ringO=s;p.ringG=g;p.ringF=lp;}
+  p.ringG.gain.setTargetAtTime((mine?.75:.3)*v*(tapa?.45:1),now(),.03);p.ringF.frequency.setTargetAtTime(tapa?900:9000,now(),.04);
 }
 function ringStop(p){if(A.ctx)candyOff(p);if(p.ringO){try{p.ringO.stop()}catch(e){}p.ringO.disconnect();p.ringO=null;}}
 

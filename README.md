@@ -41,7 +41,8 @@ Proxecto `xogos`. O modo en liña só usa presenza (sen táboas). O ranking usa 
 - Partituras: Mutopia Project (CC0), arranxadas e recortadas para o xogo. A do Canon é de Michael Fischer v. Mollard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con cambios (instrumentación e recorte).
 - Mostras de orquestra: VSCO 2 Community Edition, Versilian Studios (CC0).
 - Toses, espirros e aplausos: gravacións CC0 de Freesound (sagetyrtle, Sempoo, bowlingballout, aneolus, jyoung20, loisgwenllian, tgfcoder, poorenglishjuggler, qubodup, pikachu09, Bramdv, oldedgar, Huminaatio, domvoice, Zajjman, Clagnut, issalcake, dianadesim, toiletrolltube), a través de ESC-50.
-- Papel de caramelo e dentes: síntese propia.
+- Papel de caramelo, gravacións CC0 cortadas en xestos: Freesound (timgormly 142592, Hankof 655630, esperri 119142, razrox 197179, Bash360 214854), Spring Spring (OpenGameArt) e PDsounds. Móbil: jourblue (344365). Trabadas: LilMati (348112), Borgory (548367).
+- Caixiña de lata, dentes e chupadas: síntese propia.
 
 ## Convites á sala
 
