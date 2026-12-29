@@ -2,7 +2,7 @@
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
 function baseGame(seed,dur){
   const c=buildConcert(seed,dur);
-  G={...c,dur,seed,t:-4,running:true,ending:0,glareCool:0,glare:null,uq:[],players:[],ghosts:[],all:[],ushers:[]};
+  G={...c,dur,seed,t:-4,running:true,ending:0,glareCool:0,glare:null,uq:[],players:[],ghosts:[],all:[],ushers:[],exits:[],chars:[],fin:false};
 }
 function startLocal(daily){
   daily=daily===true;
@@ -43,7 +43,7 @@ function startLocal(daily){
 function commonStart(nUshers){
   audioQuiet();musicPrep(G.dur,G.seed);coachReset();
   programCard();$('pausa').classList.remove('on');wake(true);
-  buildOrch();makeUshers(nUshers);
+  buildChars();$('hall').classList.remove('finale');buildOrch();makeUshers(nUshers);
   $('board').classList.toggle('hidden',G.mode!=='online');$('fullboard').classList.remove('on');
   show('game');$('ticker').textContent='';$('ticker').style.opacity=0;requestAnimationFrame(layoutHall);
   cancelAnimationFrame(raf);lastTs=performance.now();raf=requestAnimationFrame(loop);
@@ -71,15 +71,17 @@ function update(dt){
   if(sec.type==='mov')MASK={w:loud,c:loud,sens:1};
   else if(sec.type==='pause')MASK={w:0,c:0.75,sens:1.5};
   else MASK={w:0.95,c:0.95,sens:1};
+  {const f=sec.type==='mov'&&sec.idx===2;if(f!==G.fin){G.fin=f;$('hall').classList.toggle('finale',f);if(f)say(t('tFinale'));}}
+  charsStep();
   musicUpdate(sec,loud);
   G.glareCool-=dt;if(G.glare){G.glare.left-=dt;if(G.glare.left<=0)G.glare=null;}
   G.glanceCool=(G.glanceCool||0)-dt;if(G.glance>0)G.glance-=dt;
   for(const p of G.players)stepPlayer(p,dt,sec,loud);
   coach(dt,sec,loud);
-  usherUpdate(dt);
+  usherUpdate(dt);salidas(dt);
   if(G.mode==='online')netTick(dt);
   if(tickT>0){tickT-=dt;if(tickT<=0)$('ticker').style.opacity=0;}
-  if(G.mode==='local'){const humansIn=G.players.some(p=>p.human&&!p.out);if(!humansIn&&!G.ending)G.ending=G.t+2.5;}
+  if(G.mode==='local'){const humansIn=G.players.some(p=>p.human&&!p.out);if(!humansIn&&!G.ending)G.ending=G.t+5.5;}
   if(G.t>=G.total||(G.ending&&G.t>=G.ending))finish();
 }
 

@@ -21,7 +21,8 @@ const CANDY={
   piruleta:{e:'piruleta',noise:1,time:2.3,pts:4,pic:0,w:1.6,rar:2},
   avoa:{e:'avoa',noise:.9,time:2.6,pts:7,pic:-30,w:.6,rar:3}
 };
-function randCandy(R){R=R||Math.random;const ks=Object.keys(CANDY);let tot=ks.reduce((a,k)=>a+CANDY[k].w,0),r=R()*tot;for(const k of ks){r-=CANDY[k].w;if(r<=0)return k}return 'toffee'}
+const W3=[.6,1.8,2.4,2.4]; // no finale abundan os bos
+function randCandy(R,fin){R=R||Math.random;const ks=Object.keys(CANDY),w=k=>CANDY[k].w*(fin?W3[CANDY[k].rar]:1);let tot=ks.reduce((a,k)=>a+w(k),0),r=R()*tot;for(const k of ks){r-=w(k);if(r<=0)return k}return 'toffee'}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
 const setup={n:1,lay2:'face',dur:'short',slots:HUMAN_NAMES.map((nm,i)=>({name:'',sug:sugName(),emo:i%2?'👴':'👵',color:COLORS[i]}))};

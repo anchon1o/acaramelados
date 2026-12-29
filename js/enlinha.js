@@ -115,7 +115,7 @@ function netTick(dt){
     const s=typeof pr.s==='string'?pr.s.slice(0,12):'';
     if(s!==gh.prevS){if(s.includes('c')&&!gh.prevS.includes('c'))bubble(gh.el,fxi('cough'),'fx');if(s.includes('t')&&!gh.prevS.includes('t'))bubble(gh.el,ic('horn'),'big');if(s.includes('e')&&!gh.prevS.includes('e'))bubble(gh.el,ic('cafe'));gh.prevS=s;}
     gh.s=s;
-    if(pr.o&&!gh.out){gh.out=true;gh.el.classList.add('out');bubble(gh.el,t('out')+'!','red');}
+    if(pr.o&&!gh.out){gh.out=true;gh.el.classList.add('out');salida(gh);}
   }
   const live=new Set(NET.peers.map(p=>p.peer));
   for(const gh of G.ghosts){const g=!live.has(gh.peer);if(g!==gh.gone){gh.gone=g;gh.el.classList.toggle('gone',g);gh.lab.classList.toggle('gone',g);}}

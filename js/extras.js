@@ -52,6 +52,9 @@ function coach(dt,sec,loud){
   else if(mov&&loud>=.7&&first('loud')){k='loud';b=p.ui.cb;}
   else if(p.pic>=55&&first('pic')){k='pic';b=p.ui.carr;}
   else if(mov&&loud<=.35&&first('soft')&&G.t>1)k='soft';
+  else if(first('racha')&&p.racha===2)k='racha';
+  else if(mov&&first('chist')&&p.chist&&G.t>9)k='chist';
+  else if(mov&&first('ron')&&p.ron&&p.ron.on&&loud<.6)k='ron';
   if(!k)return;
   COA[k]=1;lsSet('chis-consellos',JSON.stringify(COA));
   el.textContent=(T[lang].co||T.gl.co)[k];el.classList.add('on');coT=4.6;if(b){coEl=b;b.classList.add('coHi');}

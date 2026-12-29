@@ -21,7 +21,7 @@ function buildHall(n,R){
   const box=$('rows');box.innerHTML='';$('labels').innerHTML='';seatEls=new Array(total);G.fill={};
   for(let i=0;i<total;i++){
     const el=document.createElement('div');el.className='seat';box.appendChild(el);seatEls[i]=el;
-    if(!seats.includes(i)){const empty=R()<.1;G.fill[i]={row:empty?-1:Math.floor(R()*ATLAS.base.length),base:R()<.12?POSE.sleep:POSE.calm,shush:0};}
+    if(!seats.includes(i)){const empty=R()<.1;G.fill[i]={row:empty?-1:Math.floor(R()*ATLAS.base.length),base:(R(),POSE.calm),shush:0};}
   }
   layoutHall();
   for(const i in G.fill)setSprite(seatEls[i],G.fill[i].row,G.fill[i].base);
@@ -41,6 +41,7 @@ function layoutHall(){
   for(const i in (G.fill||{}))setSprite(seatEls[i],G.fill[i].row,G.fill[i].base,true);
   for(const p of (G.all||[]))if(p.el)setSprite(p.el,p.out?-1:p.arow,p._pose||0,true);
   for(const p of (G.all||[]))placeLab(p);
+  placeChars();
   if(G.orch)layoutOrch();
 }
 function setSprite(el,row,pose,force){
@@ -124,7 +125,7 @@ function holdBind(el,on,off){
 }
 function buildPanel(p){
   const el=document.createElement('div');el.className='panel';el.style.setProperty('--pc',p.color);
-  el.innerHTML=`<div class="ph"><span class="pn">${headHTML(p.arow,20)} ${esc(p.name)}</span><span class="pav"></span><span class="ps"></span></div>
+  el.innerHTML=`<div class="ph"><span class="pn">${headHTML(p.arow,20)} ${esc(p.name)}</span><span class="prc"></span><span class="pav"></span><span class="ps"></span></div>
   <div class="pbars"><span>${t('picor')}</span><i class="bar pic"><b></b></i><span>${t('mocos')}</span><i class="bar moc"><b></b></i><span>${t('mol')}</span><i class="bar mol"><b></b></i></div>
   <div class="pmain"><button class="cbtn"><i class="crib"></i><span class="ce"></span><span class="cn"></span><span class="cm"></span><span class="ch"></span></button>
    <div class="agrid">
@@ -139,7 +140,7 @@ function buildPanel(p){
    </div>
   </div>`;
   const q=s=>el.querySelector(s);
-  p.ui={el,ps:q('.ps'),pav:q('.pav'),pic:q('.pic b'),picBar:q('.bar.pic'),moc:q('.moc b'),mol:q('.mol b'),molBar:q('.bar.mol'),
+  p.ui={el,ps:q('.ps'),pav:q('.pav'),prc:q('.prc'),pic:q('.pic b'),picBar:q('.bar.pic'),moc:q('.moc b'),mol:q('.mol b'),molBar:q('.bar.mol'),
     cb:q('.cbtn'),ce:q('.ce'),cn:q('.cn'),ch:q('.ch'),cm:q('.cm'),crib:q('.crib'),carr:q('.carr'),tos:q('.tos'),bs:q('.bs'),bsPr:q('.bs .pr'),bf:q('.bf'),
     phone:q('.phone'),plane:q('.plane'),planePr:q('.plane .pr'),last:{}};
   holdBind(p.ui.cb,()=>{if(!p.out)p.holding=true;},()=>{p.holding=false;});
@@ -155,6 +156,7 @@ function renderPanel(p){
   const u=p.ui;if(!u)return;
   {const sc=(p.out?Math.floor(p.score/2):p.score);if(u.last.ps!==sc){u.last.ps=sc;u.ps.innerHTML=ic('cafe')+' '+sc;}}
   if(u.last.pav!==p.avisos){u.last.pav=p.avisos;u.pav.innerHTML=p.avisos?ic('warn'):'';}
+  {const n=p.out?0:p.racha||0,q=n?(n-1)%3+1:0,s=n?'●'.repeat(q)+'○'.repeat(3-q):'';if(u.last.prc!==s+n){u.last.prc=s+n;u.prc.textContent=s;u.prc.title=t('streak')+' '+n;u.prc.className='prc'+(q===3?' b2':'');}}
   u.pic.style.width=Math.min(100,p.pic)+'%';u.picBar.classList.toggle('hot',p.pic>=80);
   u.moc.style.width=(p.snot?p.snot.lvl:0)+'%';
   u.mol.style.width=p.mol+'%';u.molBar.classList.toggle('hot',p.mol>=50);

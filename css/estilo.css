@@ -318,3 +318,13 @@ img.pxi{height:1.15em;width:auto;image-rendering:pixelated;image-rendering:crisp
 .usher.dta .say{right:14px}
 .pz:not(.one) .pmain{grid-template-columns:1fr 1.5fr}.pz:not(.one) .ab small{font-size:7.5px;letter-spacing:-.25px;overflow-wrap:normal}
 .pz:not(.one) .pmain{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.pz:not(.one) .agrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pz:not(.one) .ab{padding:3px 0}.pz:not(.one) .ab small{font-size:7.2px}.pz:not(.one) .cbtn .ch{font-size:8.5px;padding:1px 4px;letter-spacing:0;white-space:nowrap}.pz:not(.one) .cbtn .cn{font-size:11px}
+
+/* ---- veciñanza, rachas, finale e expulsión ---- */
+.char{position:absolute;box-sizing:border-box;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fbf3e6;border:1px solid #2a1216;display:flex;align-items:center;justify-content:center;font:800 7px/1 Georgia,serif;color:#24507e}
+.char b{font-size:10px}.char.s{background:#ffd7cf}.char img.pxi{height:11px}.char.off{opacity:0}
+.char.zz{animation:ronca 2.4s ease-in-out}@keyframes ronca{0%,100%{scale:1;background:#fbf3e6}15%,80%{scale:1.45;background:#cfe8ff}50%{scale:1.25;background:#cfe8ff}}
+.prc{font-size:11px;font-style:normal;letter-spacing:1px;font-weight:800;margin-left:auto;margin-right:6px;padding:0 6px;border-radius:8px;color:#f7d77a;background:rgba(0,0,0,.35);white-space:nowrap}.prc:empty{display:none}
+.prc.b1{background:#d4a640;color:#2a1216}.prc.b2{background:#ffe07a;color:#7a1226;box-shadow:0 0 6px #ffe07a}
+.hall::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 1.5s;background:radial-gradient(ellipse at 50% 100%,rgba(255,120,40,.38),rgba(160,10,20,.28) 60%,rgba(160,10,20,.45))}.hall.finale::after{opacity:1}
+.fora{position:absolute;background-image:var(--fora);background-repeat:no-repeat;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%}.fora .bub{left:50%;top:0;bottom:auto}
+@media (prefers-reduced-motion:reduce){.char.zz{animation:none}}

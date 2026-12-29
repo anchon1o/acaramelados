@@ -13,7 +13,7 @@ const REP=[
 /* O programa sae da semente do concerto: o mesmo para toda a sala e para todo o mundo no reto do día. */
 function programa(seed){const r=mulberry32((Number(seed)^0x5bd1e995)>>>0);return REP.map(l=>l[Math.floor(r()*l.length)]);}
 const _xs=(n,k)=>Array.from({length:k},(_,i)=>n+(i+1));
-const FXN=['celofan-xiro','celofan-fin','papel-xiro','papel-fin','prata-xiro','prata-fin',..._xs('celofan',6),..._xs('papel',6),..._xs('prata',5),'mobil','lata','lata-xiro','dente1','dente2','dente3','moa1','moa2','brando1','brando2','chupa1','chupa2','boca',
+const FXN=['celofan-xiro','celofan-fin','papel-xiro','papel-fin','prata-xiro','prata-fin',..._xs('celofan',6),..._xs('papel',6),..._xs('prata',5),'mobil','ronco1','ronco2','ronco3','lata','lata-xiro','dente1','dente2','dente3','moa1','moa2','brando1','brando2','chupa1','chupa2','boca',
  'tose1','tose2','tose3','tose4','tose5','tose6','tose7','tose8','tose9','tosina1','tosina2','tosina3','espirro1','espirro2','espirro3','espirro4','afina','aplauso'];
 function b64buf(u){const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;}
 async function getAB(n){const u=audioURL(n);if(u.startsWith('data:'))return b64buf(u);const r=await fetch(u);if(!r.ok)throw 0;return r.arrayBuffer();}
